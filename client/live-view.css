@@ -1,0 +1,29 @@
+/* ── LIVE VIEW SPECIFIC STYLES ───────────────────── */
+
+/* Overrides to make the feed full-width for the dedicated page */
+.live-view-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 36px;
+}
+
+.live-view-header .page-title {
+    margin-bottom: 0;
+}
+
+.live-feed-panel.full-width {
+    width: 100%;
+    height: 70vh; /* Takes up majority of the viewport height */
+    min-height: 500px;
+}
+
+/* Custom styling for the "Back" button */
+.btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    text-decoration: none;
+    margin-bottom: 8px;
+}

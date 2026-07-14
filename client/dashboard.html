@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WorkerBee - Dashboard</title>
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+</head>
+<body class="dashboard-body">
+
+    <div class="dashboard-layout">
+        
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="brand-name">Worker<span>Bee</span></div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active"><i class="fa-solid fa-border-all"></i> OVERVIEW</a>
+                <a href="book-service.html" class="nav-item"><i class="fa-solid fa-calendar-check"></i> BOOK A SERVICE</a>
+                <a href="my-orders.html" class="nav-item"><i class="fa-solid fa-box-open"></i> MY ORDERS</a>
+                <a href="live-view.html" class="nav-item"><i class="fa-solid fa-tower-broadcast"></i> LIVE VIEW</a>
+                <a href="profile.html" class="nav-item"><i class="fa-regular fa-user"></i> PROFILE</a>
+                <a href="#" class="nav-item" onclick="logout()" style="margin-top: 20px; color: #ff4444;"><i class="fa-solid fa-right-from-bracket"></i> LOG OUT</a>
+            </nav>
+        </aside>
+
+        <main class="dashboard-main">
+            
+            <header class="dashboard-header">
+                <div class="header-greeting">
+                    <p class="greeting-subtitle">DASHBOARD</p>
+                    <h1 class="greeting-title" id="greeting-name">Loading...</h1>
+                </div>
+
+                <div class="header-actions">
+                    <div class="wallet-badge">
+                        <i class="fa-solid fa-wallet wallet-icon"></i>
+                        <span class="wallet-balance" id="wallet-balance">₦0.00</span>
+                    </div>
+                    
+                    <button class="header-icon-btn"><i class="fa-regular fa-bell"></i></button>
+                    
+                    <div class="profile-avatar" id="avatar-initials"></div>
+                </div>
+            </header>
+
+            <section class="action-cards-grid">
+                <a href="book-service.html" style="text-decoration: none;">
+                    <div class="action-card yellow-card">
+                        <div class="card-content">
+                            <p class="card-badge">QUICK ACTION</p>
+                            <h3 class="card-title">Book a New Service</h3>
+                            <p class="card-desc">Deploy top-tier artisans to your location in under 60 minutes.</p>
+                        </div>
+                        <i class="fa-solid fa-arrow-right card-arrow"></i>
+                    </div>
+                </a>
+                
+
+                <div class="action-card dark-card">
+                    <i class="fa-solid fa-clipboard-list card-icon"></i>
+                    <p class="card-label">Active Jobs</p>
+                    <h3 class="card-value" id="active-jobs-count">00</h3>
+                    <p class="card-trend" id="active-jobs-trend">
+                        <i class="fa-solid fa-minus"></i> No active jobs
+                    </p>
+                </div>
+
+                <div class="action-card dark-card">
+                    <i class="fa-solid fa-award card-icon"></i>
+                    <p class="card-label">Completed</p>
+                    <h3 class="card-value" id="completed-jobs-count">00</h3>
+                    <p class="card-stat">Lifetime Orders</p>
+                </div>
+            </section>
+
+            <div class="dashboard-bottom-grid">
+                <section class="recent-orders-section">
+                    <div class="section-header-row">
+                        <h2 class="section-title-small">Recent Orders</h2>
+                        <a href="my-orders.html" class="view-all-link">View All History</a>
+                    </div>
+
+                    <div class="orders-list" id="orders-list-container">
+                        <p style="color: #888; font-size: 13px;">Loading orders...</p>
+                    </div>
+                </section>
+
+                <section class="live-dispatch-section">
+                    <div class="section-header-row">
+                        <h2 class="section-title-small">Live Dispatch</h2>
+                        <div class="live-indicator"><span class="pulsing-dot"></span> MAP VIEW</div>
+                    </div>
+
+                    <div class="map-container">
+                        <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=800&auto=format&fit=crop" alt="Live Map" class="map-image">
+                        <div style="position: absolute; bottom: 16px; left: 16px; display: flex; align-items: center; gap: 8px;">
+                            <i class="fa-solid fa-location-dot" style="color: var(--accent-yellow); font-size: 20px;"></i>
+                            <div style="background: rgba(0,0,0,0.8); font-size: 10px; font-weight: 700; letter-spacing: 1px; padding: 6px 12px; border-radius: 2px; color: #fff; border: 1px solid var(--border-color);">
+                                GEODATA: 9.0765° N, 7.3986° E
+                            </div>
+                        </div>
+                        
+                        <div class="arrival-card" id="arrival-card" style="display: none;">
+                            <div class="arrival-icon-box"><i class="fa-solid fa-truck-fast"></i></div>
+                            <div class="arrival-details">
+                                <p class="arrival-label">NEXT ARRIVAL</p>
+                                <h4 class="arrival-text" id="arrival-text">Pending...</h4>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // --- 1. INITIALIZE SUPABASE ---
+
+        async function initDashboard() {
+            // --- 2. AUTHENTICATION CHECK ---
+            const { data: { user }, error } = await _supabase.auth.getUser();
+            
+            if (error || !user) {
+                // Kick out unauthenticated users
+                window.location.href = 'signin.html';
+                return;
+            }
+
+            // --- 3. PERSONALIZE UI (Name & Avatar) ---
+            const fullName = user.user_metadata.full_name || 'Artisan Client';
+            const nameParts = fullName.split(' ');
+            const firstName = nameParts[0];
+            
+            // Extract initials (e.g., Amaka Okafor -> AO)
+            let initials = "WB";
+            if (nameParts.length >= 2) {
+                initials = (nameParts[0][0] + nameParts[nameParts.length - 1][0]).toUpperCase();
+            } else if (nameParts.length === 1) {
+                initials = nameParts[0].substring(0, 2).toUpperCase();
+            }
+
+            // Update DOM
+            document.getElementById('greeting-name').innerText = `Welcome, ${firstName}.`;
+            document.getElementById('avatar-initials').textContent = initials;
+            
+            const { data: profile } = await _supabase
+                .from('profiles')
+                .select('wallet_balance')
+                .eq('id', user.id)
+                .single();
+
+            if (profile) {
+                document.getElementById('wallet-balance').innerText = '₦' + Number(profile.wallet_balance ?? 0).toLocaleString('en-NG', { minimumFractionDigits: 2 });
+            }
+
+            // --- 4. FETCH TRADE HISTORY ---
+            // Assuming you have a 'service_tickets' table tracking orders
+            fetchUserOrders(user.id);
+        }
+
+        async function fetchUserOrders(userId) {
+            const container = document.getElementById('orders-list-container');
+            
+            // Try fetching from database (Replace 'service_tickets' with your actual table name if different)
+            const { data: orders, error } = await _supabase
+                .from('service_tickets')
+                .select('*')
+                .eq('user_id', userId)
+                .order('created_at', { ascending: false });
+
+            if (error || !orders || orders.length === 0) {
+                // EMPTY STATE: No trade history yet
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fa-solid fa-folder-open empty-icon"></i>
+                        <h4>No Service History Yet</h4>
+                        <p>When you book a service, your tracked orders and past jobs will appear here.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // POPULATED STATE: Calculate Stats
+            let activeJobs = 0;
+            let completedJobs = 0;
+            let htmlContent = '';
+
+            orders.forEach(order => {
+                const status = order.status || 'PENDING';
+                
+                if (status.toUpperCase() === 'COMPLETED') {
+                    completedJobs++;
+                } else if (status.toUpperCase() !== 'CANCELLED') {
+                    activeJobs++;
+                }
+
+                // Determine styling based on status
+                let badgeClass = 'completed';
+                let icon = 'fa-toolbox';
+                let statusLabel = status;
+
+                const statusMap = {
+                    'PENDING':              { cls: 'in-progress', label: 'Pending' },
+                    'IN PROGRESS':          { cls: 'in-progress', label: 'In Progress' },
+                    'READY FOR INSPECTION': { cls: 'in-progress', label: 'Preparing Quote' },
+                    'COMPLETED':            { cls: 'completed',   label: 'Completed' },
+                    'CANCELLED':            { cls: 'cancelled',   label: 'Cancelled' },
+                };
+                const mapped = statusMap[status.toUpperCase()];
+                if (mapped) { badgeClass = mapped.cls; statusLabel = mapped.label; }
+
+                // Render the order row
+                htmlContent += `
+                    <div class="order-row-card">
+                        <div class="order-info-left">
+                            <div class="order-icon-box">
+                                <i class="fa-solid ${icon}"></i>
+                            </div>
+                            <div class="order-details">
+                                <h4 class="order-name">${order.category || 'General Service'}</h4>
+                                <p class="order-meta">ORDER #${order.id.substring(0,6).toUpperCase()} &bull; ${new Date(order.created_at).toLocaleDateString()}</p>
+                            </div>
+                        </div>
+                        <div class="order-info-right">
+                            <span class="status-badge ${badgeClass}" style="margin-bottom: 6px;">${statusLabel}</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Update Stats UI
+            document.getElementById('active-jobs-count').innerText = activeJobs < 10 ? `0${activeJobs}` : activeJobs;
+            document.getElementById('completed-jobs-count').innerText = completedJobs;
+            
+            if (activeJobs > 0) {
+                document.getElementById('active-jobs-trend').innerHTML = `<i class="fa-solid fa-arrow-trend-up"></i> ${activeJobs} active right now`;
+            }
+
+            // Inject the generated HTML
+            container.innerHTML = htmlContent;
+        }
+
+        async function logout() {
+            await _supabase.auth.signOut();
+            window.location.href = 'signin.html';
+        }
+
+        // Run the initialization when the page loads
+        initDashboard();
+    </script>
+    
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account - WorkerBee</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="create-account.css">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+
+</head>
+<body>
+    <div class="container">
+        <nav class="top-nav">
+            <a href="signin.html">SIGN IN</a>
+            <a href="create.html" class="active">CREATE ACCOUNT</a>
+        </nav>
+
+        <div class="header">
+            <h2>Welcome to WorkerBee</h2>
+            <p>Create your account and get trusted help in minutes.</p>
+        </div>
+
+        <form>
+            <div class="form-grid">
+                <!-- Left Column -->
+                <div class="col">
+                    <h3>Personal Details</h3>
+                    
+                    <div class="input-group">
+                        <label>FULL NAME</label>
+                        <input type="text" placeholder="Amaka Okafor">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>PHONE NUMBER</label>
+                        <input type="tel" placeholder="0801 234 5678">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>EMAIL ADDRESS</label>
+                        <input type="email" placeholder="amaka@email.com">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>PASSWORD</label>
+                        <div class="input-with-icon">
+                            <input type="password" placeholder="Create a strong password">
+                            <span class="icon"><i data-lucide="eye" style="width: 20px; height: 20px;"></i></span>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>CONFIRM PASSWORD</label>
+                        <div class="input-with-icon">
+                            <input type="password" placeholder="Confirm your password">
+                            <span class="icon"><i data-lucide="eye" style="width: 20px; height: 20px;"></i></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column -->
+                <div class="col">
+                    <h3>Location Details</h3>
+                    
+                    <div class="input-group" style="margin-bottom: 16px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <label style="margin-bottom: 0;">HOME / BUSINESS ADDRESS</label>
+                            <span style="font-size: 11px; color: var(--accent-yellow); display: flex; align-items: center; gap: 4px; font-weight: 600;">
+                                <i data-lucide="map-pin" style="width: 12px; height: 12px;"></i> Auto-detect
+                            </span>
+                        </div>
+                        <input type="text" placeholder="Start typing your address...">
+                    </div>
+                    
+                    <div class="map-placeholder">
+                        <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=800&auto=format&fit=crop" alt="Map View">
+                        <div style="position: absolute; bottom: 16px; left: 16px; display: flex; align-items: center; gap: 8px;">
+                            <i data-lucide="navigation" style="color: var(--accent-yellow); width: 24px; height: 24px; fill: var(--accent-yellow);"></i>
+                            <div style="background: rgba(0,0,0,0.8); font-size: 11px; font-weight: 600; letter-spacing: 1px; padding: 8px 12px; border-radius: 4px; color: var(--text-primary); border: 1px solid var(--border-color);">
+                                AWAITING ADDRESS INPUT
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bottom-section">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="terms">
+                    <label for="terms">I HAVE READ AND AGREE TO THE TERMS & CONDITIONS</label>
+                </div>
+                
+                <button type="submit" class="btn-primary">
+                    CREATE ACCOUNT <i data-lucide="arrow-right" style="width: 18px; height: 18px; margin-left: 8px;"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+
+    <script>
+        const form = document.querySelector('form');
+        
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = form.querySelector('input[type="email"]').value;
+            const password = form.querySelector('input[placeholder="Create a strong password"]').value;
+            const fullName = form.querySelector('input[placeholder="Amaka Okafor"]').value;
+            const phone = form.querySelector('input[type="tel"]').value;
+            const address = form.querySelector('input[placeholder="Start typing your address..."]').value;
+
+            // 1. Create the Auth User
+            const { data, error } = await _supabase.auth.signUp({
+                email: email,
+                password: password,
+                options: {
+                    data: {
+                        full_name: fullName,
+                        phone: phone,
+                        address: address
+                    }
+                }
+            });
+
+            if (error) {
+                alert("Error: " + error.message);
+            } else {
+                alert("Signup successful! Please check your email for a confirmation link.");
+                window.location.href = 'signin.html';
+            }
+        });
+    </script>
+</body>
+</html>

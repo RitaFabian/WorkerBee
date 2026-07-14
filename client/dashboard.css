@@ -1,0 +1,314 @@
+/* --- CSS Variables & Brand Assets --- */
+:root {
+    --bg-main: #121212;       /* Main panel background */
+    --bg-sidebar: #1e1e1e;    /* Sidebar background */
+    --bg-card: #181818;       
+    --accent-yellow: #ffb700;
+    --text-main: #ffffff;
+    --text-muted: #8A8A8A;
+    --border-color: #242424;
+    
+    --font-sans: 'Inter', sans-serif;
+    --font-serif: 'Noto Serif', serif;
+}
+
+/* --- Basic CSS Reset --- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    overflow-x: hidden; 
+    min-height: 100vh;
+}
+
+/* --- Dashboard Layout & Sidebar --- */
+.dashboard-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 280px; /* Slightly wider for better text fit */
+    background-color: var(--bg-sidebar);
+    border-right: 1px solid var(--border-color);
+    padding: 40px 0;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    z-index: 100;
+}
+
+/* --- Sidebar Logo / Brand --- */
+.sidebar-logo {
+    padding: 0 32px;
+    margin-bottom: 48px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* .sidebar-logo-img {
+    height: 28px;
+    width: auto;
+} */
+
+.brand-name {
+    font-family: var(--font-sans);
+    font-weight: 800;
+    font-size: 32px;
+    letter-spacing: -0.5px;
+    color: var(--text-main);
+}
+
+.brand-name span {
+    color: var(--accent-yellow);
+}
+
+/* --- Sidebar Navigation --- */
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 32px; /* Increased button size */
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 13px; /* Increased font size */
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: all 0.2s ease;
+}
+
+.nav-item i {
+    font-size: 18px; /* Slightly larger icons */
+    width: 24px;
+    text-align: center;
+}
+
+.nav-item:hover, .nav-item.active {
+    color: var(--text-main);
+    background-color: rgba(255, 183, 0, 0.1);
+    border-left: 4px solid var(--accent-yellow);
+    padding-left: 28px; /* Keeps it aligned when border is added */
+}
+
+/* --- Main Content & Header --- */
+.dashboard-main {
+    flex: 1;
+    padding: 40px 60px;
+    background-color: var(--bg-main);
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 48px;
+}
+
+.greeting-subtitle {
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--accent-yellow);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+}
+
+.greeting-title {
+    font-family: var(--font-serif);
+    font-size: 32px;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.wallet-badge {
+    background-color: #1a1a1a;
+    border: 1px solid var(--border-color);
+    padding: 10px 20px;
+    border-radius: 100px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.wallet-icon { color: var(--accent-yellow); }
+.wallet-balance { font-weight: 700; font-size: 14px; }
+
+.header-icon-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.profile-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 4px;
+    background: #1E1E1E;
+    border: 1px solid #242424;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+    color: #ffb700;
+}
+
+.avatar-img { width: 100%; height: 100%; object-fit: cover; }
+
+/* --- Action Cards Grid --- */
+.action-cards-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 48px;
+}
+
+.action-card {
+    padding: 32px;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    border: 1px solid var(--border-color);
+    min-height: 200px;
+}
+
+.yellow-card { background-color: var(--accent-yellow); color: #000; border: none; }
+.dark-card { background-color: var(--bg-card); }
+
+.card-badge { font-size: 10px; font-weight: 800; letter-spacing: 1px; margin-bottom: 12px; opacity: 0.8; }
+.card-title { font-family: var(--font-serif); font-size: 24px; margin-bottom: 12px; }
+.card-desc { font-size: 14px; line-height: 1.5; opacity: 0.9; }
+.card-arrow { position: absolute; bottom: 32px; right: 32px; font-size: 20px; }
+
+.card-icon { color: var(--accent-yellow); font-size: 24px; margin-bottom: 24px; }
+.card-label { font-size: 11px; font-weight: 700; color: var(--text-muted); letter-spacing: 1px; margin-bottom: 8px; }
+.card-value { font-size: 36px; font-weight: 700; margin-bottom: 8px; }
+.card-trend { font-size: 12px; color: #22c55e; display: flex; align-items: center; gap: 6px; }
+
+/* --- Bottom Grid Layout --- */
+.dashboard-bottom-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+}
+
+.section-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 24px;
+}
+
+.section-title-small { font-family: var(--font-serif); font-size: 20px; }
+.view-all-link { font-size: 12px; color: var(--accent-yellow); text-decoration: none; font-weight: 600; }
+
+/* --- Dynamic Order Rows --- */
+.order-row-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    padding: 20px;
+    margin-bottom: 16px;
+    border-radius: 4px;
+}
+
+.order-info-left { display: flex; align-items: center; gap: 20px; }
+.order-icon-box {
+    width: 44px; height: 44px;
+    background-color: rgba(255, 183, 0, 0.1);
+    color: var(--accent-yellow);
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 4px; font-size: 18px;
+}
+
+.order-name { font-family: var(--font-serif); font-size: 16px; margin-bottom: 4px; }
+.order-meta { font-size: 11px; color: var(--text-muted); }
+
+/* --- Status Badges --- */
+.status-badge {
+    font-size: 10px; font-weight: 800; padding: 4px 8px; border-radius: 2px; text-transform: uppercase;
+}
+.status-badge.completed { background-color: rgba(34, 197, 94, 0.15); color: #22c55e; }
+.status-badge.in-progress { background-color: rgba(255, 183, 0, 0.15); color: var(--accent-yellow); }
+
+/* --- Empty State --- */
+.empty-state {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    background-color: #1a1a1a; border: 1px dashed var(--border-color); padding: 60px 24px; border-radius: 8px;
+}
+.empty-icon { font-size: 40px; color: #333; margin-bottom: 20px; }
+.empty-state h4 { font-family: var(--font-serif); font-size: 18px; margin-bottom: 12px; }
+.empty-state p { font-family: var(--font-serif); font-size: 14px;}
+
+/* --- Map --- */
+.map-container { position: relative; width: 100%; height: 400px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border-color); }
+.map-image { width: 100%; height: 100%; object-fit: cover; opacity: 0.7; }
+
+.pulsing-dot {
+    height: 8px; width: 8px; background-color: #22c55e; border-radius: 50%; display: inline-block; margin-right: 8px;
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); animation: pulse-green 2s infinite;
+}
+@keyframes pulse-green {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+    70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+}
+
+/* --- ENTRANCE ANIMATIONS --- */
+.fade-up {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), 
+                transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.fade-up.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Staggered delays for a smoother feel */
+.delay-1 { transition-delay: 0.1s; }
+.delay-2 { transition-delay: 0.2s; }
+.delay-3 { transition-delay: 0.3s; }
+
+/* --- CARD HOVER EFFECTS --- */
+.action-card .yellow-card {
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), 
+                box-shadow 0.4s ease;
+}
+
+.action-card:hover  {
+    /* transform: translateY(-8px); */
+    box-shadow: 0 12px 24px rgba(0,0,0,0.3);
+    border-color: var(--accent-yellow);
+}
+
+.yellow-card:hover {
+    transform: translateY(-8px);
+}

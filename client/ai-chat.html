@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WorkerBee — AI Triage</title>
+    <link rel="stylesheet" href="ai-chat.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+</head>
+<body>
+
+    <!-- ── TOP BAR ── -->
+    <header class="topbar">
+        <!-- <a href="dashboard.html" class="topbar-logo">
+            <div class="logo-hex"></div>
+            Worker<span>Bee</span>
+        </a> -->
+        <div class="topbar-center">
+            <span class="topbar-tag"><i class="fa-solid fa-robot"></i> AI Triage Assistant</span>
+        </div>
+        <a href="book-service.html" class="topbar-back">
+            <i class="fa-solid fa-arrow-left"></i> Back to Booking
+        </a>
+    </header>
+
+    <!-- ── MAIN ── -->
+    <main class="chat-main">
+
+        <!-- Left: context panel -->
+        <aside class="context-panel">
+            <div class="context-header">
+                <span class="context-eyebrow">Your Details</span>
+                <span class="context-lock"><i class="fa-solid fa-lock"></i> From profile</span>
+            </div>
+
+            <div class="context-fields">
+                <div class="context-field">
+                    <label>FULL NAME</label>
+                    <div class="field-locked" id="ctx-name">—</div>
+                </div>
+                <div class="context-field">
+                    <label>EMAIL ADDRESS</label>
+                    <div class="field-locked" id="ctx-email">—</div>
+                </div>
+                <div class="context-field">
+                    <label>PHONE NUMBER</label>
+                    <div class="field-locked" id="ctx-phone">—</div>
+                </div>
+                <div class="context-field">
+                    <label>SERVICE ZONE</label>
+                    <div class="field-zone">
+                        <select id="ctx-zone">
+                            <option value="Jabi">Jabi</option>
+                            <option value="Wuse">Wuse</option>
+                            <option value="Maitama">Maitama</option>
+                            <option value="Gwarinpa">Gwarinpa</option>
+                            <option value="Asokoro">Asokoro</option>
+                            <option value="Kubwa">Kubwa</option>
+                            <option value="Garki">Garki</option>
+                            <option value="Lugbe">Lugbe</option>
+                            <option value="Karu">Karu</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="context-how">
+                <p class="how-title"><i class="fa-solid fa-circle-info"></i> How this works</p>
+                <ol class="how-steps">
+                    <li>Describe your problem in plain language</li>
+                    <li>Our AI identifies the right trade</li>
+                    <li>We match you with a vetted artisan</li>
+                    <li>You're redirected to confirm and pay</li>
+                </ol>
+            </div>
+        </aside>
+
+        <!-- Right: chat window -->
+        <section class="chat-section">
+
+            <div class="chat-window" id="chat-window">
+                <!-- Messages injected here -->
+                <div class="chat-message ai" id="intro-msg">
+                    <div class="msg-avatar"><i class="fa-solid fa-robot"></i></div>
+                    <div class="msg-bubble">
+                        <p>Hello! I'm WorkerBee's AI assistant. Tell me what's going wrong at your property. Feel free to use everyday language, no need for technical terms.</p>
+                        <p style="margin-top: 8px; opacity: 0.7; font-size: 12px;">Examples: <em>"My gen won't start"</em> · <em>"Toilet won't flush"</em> · <em>"Door frame is broken"</em></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Typing indicator (hidden by default) -->
+            <div class="typing-indicator" id="typing-indicator">
+                <div class="msg-avatar small"><i class="fa-solid fa-robot"></i></div>
+                <div class="typing-dots"><span></span><span></span><span></span></div>
+            </div>
+
+            <!-- Result card (hidden until triage done) -->
+            <div class="triage-result" id="triage-result" style="display:none;">
+                <div class="result-header">
+                    <span class="result-eyebrow">AI TRIAGE COMPLETE</span>
+                    <span class="result-check"><i class="fa-solid fa-circle-check"></i></span>
+                </div>
+                <div class="result-body">
+                    <div class="result-row">
+                        <span class="result-label">TRADE REQUIRED</span>
+                        <span class="result-value" id="res-category">—</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">URGENCY</span>
+                        <span class="result-value" id="res-urgency">—</span>
+                    </div>
+                    <div class="result-row full">
+                        <span class="result-label">SUMMARY</span>
+                        <span class="result-value" id="res-summary">—</span>
+                    </div>
+                    <div class="result-row full">
+                        <span class="result-label">MATCHED ARTISAN</span>
+                        <span class="result-value artisan-val" id="res-artisan">—</span>
+                    </div>
+                </div>
+                <button class="proceed-btn" id="proceed-btn">
+                    Confirm &amp; Proceed to Booking <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+
+            <!-- Input row -->
+            <div class="chat-input-row" id="chat-input-row">
+                <textarea
+                    id="chat-input"
+                    placeholder="Describe your issue... e.g. 'My kitchen socket keeps tripping the breaker'"
+                    rows="1"
+                    maxlength="600"
+                ></textarea>
+                <button class="send-btn" id="send-btn">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+            <p class="input-hint">Press <kbd>Enter</kbd> to send · <kbd>Shift+Enter</kbd> for new line</p>
+
+        </section>
+    </main>
+
+    <script>
+    // ── CONFIG ────────────────────────────────────────────────
+    // ── STATE ─────────────────────────────────────────────────
+    let currentUser   = null;
+    let triageResult  = null;
+    let matchedArtisan = null;
+    let isWaiting     = false;
+
+    // ── INIT ──────────────────────────────────────────────────
+    window.addEventListener('DOMContentLoaded', async () => {
+        const { data: { user } } = await _supabase.auth.getUser();
+        if (!user) { window.location.href = 'signin.html'; return; }
+        currentUser = user;
+
+        const meta = user.user_metadata || {};
+        document.getElementById('ctx-name').textContent  = meta.full_name    || '—';
+        document.getElementById('ctx-email').textContent = user.email         || '—';
+        document.getElementById('ctx-phone').textContent = meta.phone_number  || meta.phone || '—';
+
+        // Pre-select zone if saved
+        if (meta.zone) {
+            const sel = document.getElementById('ctx-zone');
+            [...sel.options].forEach(o => { if (o.value === meta.zone) o.selected = true; });
+        }
+
+        // Auto-resize textarea
+        const ta = document.getElementById('chat-input');
+        ta.addEventListener('input', () => {
+            ta.style.height = 'auto';
+            ta.style.height = Math.min(ta.scrollHeight, 140) + 'px';
+        });
+
+        // Enter to send
+        ta.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); }
+        });
+
+        document.getElementById('send-btn').addEventListener('click', handleSend);
+        document.getElementById('proceed-btn').addEventListener('click', proceedToBooking);
+    });
+
+    // ── SEND ──────────────────────────────────────────────────
+    async function handleSend() {
+        if (isWaiting) return;
+        const ta    = document.getElementById('chat-input');
+        const text  = ta.value.trim();
+        if (!text) return;
+
+        appendMessage('user', text);
+        ta.value = '';
+        ta.style.height = 'auto';
+
+        isWaiting = true;
+        showTyping(true);
+
+        try {
+            const zone = document.getElementById('ctx-zone').value;
+            const userId = currentUser.id;
+
+            const res = await fetch(`${WORKERBEE_CONFIG.AI_SERVER_URL}/api/v1/book-service`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user_id: userId, user_zone: zone, message: text })
+            });
+
+            const data = await res.json();
+
+            if (!res.ok) {
+                throw new Error(data.detail || 'Triage failed');
+            }
+
+            showTyping(false);
+
+            const ticket  = data.ticket;
+            const artisan = data.assigned_artisan;
+
+            triageResult   = ticket;
+            matchedArtisan = artisan;
+
+            // AI reply message
+            const urgencyWord = ticket.urgency === 'high' ? 'high-priority' : 'standard';
+            appendMessage('ai',
+                `I've identified this as a <strong>${ticket.category}</strong> issue — ${urgencyWord} urgency. ` +
+                `${ticket.summary} ` +
+                `I've found the best available artisan for you. Review the details below and confirm to proceed.`
+            );
+
+            // Populate result card
+            document.getElementById('res-category').textContent = ticket.category;
+            document.getElementById('res-urgency').textContent  = ticket.urgency === 'high' ? '🔴 High Priority' : '🟢 Standard';
+            document.getElementById('res-summary').textContent  = ticket.summary;
+            document.getElementById('res-artisan').textContent  =
+                `${artisan.name} · ⭐ ${artisan.rating} · ${artisan.skill} · ${artisan.zone}`;
+
+            document.getElementById('triage-result').style.display = 'block';
+            document.getElementById('chat-input-row').style.display = 'none';
+            document.querySelector('.input-hint').style.display = 'none';
+
+            // Scroll to result
+            setTimeout(() => {
+                document.getElementById('triage-result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 200);
+
+        } catch (err) {
+            showTyping(false);
+            appendMessage('ai', `Sorry, something went wrong: <em>${err.message}</em>. Please try again.`);
+        }
+
+        isWaiting = false;
+    }
+
+    // ── PROCEED ───────────────────────────────────────────────
+    function proceedToBooking() {
+        if (!triageResult || !matchedArtisan) return;
+
+        // Store everything in sessionStorage for book-service.html to pick up
+        sessionStorage.setItem('wb_ticket',    JSON.stringify({
+            category: triageResult.category,
+            summary:  triageResult.summary,
+            urgency:  triageResult.urgency,
+            type:     triageResult.category,
+            location: currentUser.user_metadata?.address || '',
+            zone:     document.getElementById('ctx-zone').value
+        }));
+        sessionStorage.setItem('wb_artisan',   JSON.stringify(matchedArtisan));
+        sessionStorage.setItem('wb_ticket_id', 'WB-' + Date.now());
+        sessionStorage.setItem('wb_email',     currentUser.email || '');
+        sessionStorage.setItem('wb_zone',      document.getElementById('ctx-zone').value);
+
+        window.location.href = 'book-service.html';
+    }
+
+    // ── UI HELPERS ────────────────────────────────────────────
+    function appendMessage(role, html) {
+        const win = document.getElementById('chat-window');
+        const div = document.createElement('div');
+        div.className = `chat-message ${role}`;
+
+        if (role === 'ai') {
+            div.innerHTML = `
+                <div class="msg-avatar"><i class="fa-solid fa-robot"></i></div>
+                <div class="msg-bubble">${html}</div>`;
+        } else {
+            div.innerHTML = `<div class="msg-bubble">${html}</div>`;
+        }
+
+        win.appendChild(div);
+        win.scrollTop = win.scrollHeight;
+    }
+
+    function showTyping(show) {
+        document.getElementById('typing-indicator').style.display = show ? 'flex' : 'none';
+        if (show) {
+            const win = document.getElementById('chat-window');
+            win.scrollTop = win.scrollHeight;
+        }
+    }
+    </script>
+</body>
+</html>

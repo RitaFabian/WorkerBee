@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WorkerBee - Profile & Wallet</title>
+    <link rel="stylesheet" href="profile.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <div class="dashboard-layout">
+
+        <!-- ── SIDEBAR ── -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="brand-name">Worker<span>Bee</span></div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item"><i class="fa-solid fa-border-all"></i> OVERVIEW</a>
+                <a href="book-service.html" class="nav-item"><i class="fa-solid fa-calendar-check"></i> BOOK A SERVICE</a>
+                <a href="my-orders.html" class="nav-item"><i class="fa-solid fa-box-open"></i> MY ORDERS</a>
+                <a href="live-view.html" class="nav-item"><i class="fa-solid fa-tower-broadcast"></i> LIVE VIEW</a>
+                <a href="#" class="nav-item active"><i class="fa-regular fa-user"></i> PROFILE</a>
+                <a href="#" class="nav-item nav-logout" id="logout-btn" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> LOG OUT</a>
+            </nav>
+        </aside>
+
+        <!-- ── MAIN ── -->
+        <main class="main-content">
+
+            <!-- Header -->
+            <header class="top-header">
+                <div class="breadcrumb">
+                    <p class="breadcrumb-label">DASHBOARD / PROFILE</p>
+                    <h1 class="breadcrumb-title" id="greeting-name">Loading...</h1>
+                </div>
+                <div class="header-actions">
+                    <div class="wallet-pill">
+                        <i class="fa-solid fa-wallet wallet-icon"></i>
+                        <span class="wallet-balance" id="header-wallet-balance">₦0.00</span>
+                    </div>
+                    <button class="icon-btn"><i class="fa-regular fa-bell"></i></button>
+                    <div class="profile-avatar" id="avatar-initials"></div>
+                </div>
+            </header>
+
+            <!-- Page Title -->
+            <div class="page-title">
+                <h2>Profile & Wallet</h2>
+                <p>Manage your personal information and fund your WorkerBee wallet.</p>
+            </div>
+
+            <!-- Content Grid -->
+            <div class="profile-grid">
+
+                <!-- ── LEFT COLUMN ── -->
+                <div class="left-col">
+
+                    <!-- Personal Information -->
+                    <div class="info-card">
+                        <h3 class="card-title">Personal Information</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label" for="firstName">First Name</label>
+                                <input type="text" id="firstName" class="form-input" placeholder="First name">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="lastName">Last Name</label>
+                                <input type="text" id="lastName" class="form-input" placeholder="Last name">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="phoneNumber">Phone Number</label>
+                                <input type="tel" id="phoneNumber" class="form-input" placeholder="+234 800 000 0000">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="emailAddress">Email Address</label>
+                                <input type="email" id="emailAddress" class="form-input" readonly title="Email cannot be changed">
+                            </div>
+                            <div class="form-group full-width">
+                                <label class="form-label" for="userAddress">Default Service Address</label>
+                                <input type="text" id="userAddress" class="form-input" placeholder="Your service address">
+                            </div>
+                        </div>
+                        <button class="btn-primary" id="saveProfileBtn" onclick="saveProfile()">
+                            <i class="fa-solid fa-floppy-disk"></i> Save Changes
+                        </button>
+                    </div>
+
+                    <!-- Change Password -->
+                    <div class="info-card">
+                        <h3 class="card-title">Change Password</h3>
+                        <div class="password-group">
+                            <div class="form-group">
+                                <label class="form-label" for="currentPassword">Current Password</label>
+                                <input type="password" id="currentPassword" class="form-input" placeholder="••••••••">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="newPassword">New Password</label>
+                                <input type="password" id="newPassword" class="form-input" placeholder="••••••••">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="confirmPassword">Confirm New Password</label>
+                                <input type="password" id="confirmPassword" class="form-input" placeholder="••••••••">
+                            </div>
+                        </div>
+                        <button class="btn-secondary" onclick="changePassword()">
+                            <i class="fa-solid fa-lock"></i> Update Password
+                        </button>
+                    </div>
+
+                    <!-- Danger Zone -->
+                    <div class="info-card danger-card">
+                        <h3 class="card-title"><i class="fa-solid fa-triangle-exclamation"></i> Danger Zone</h3>
+                        <p class="danger-desc">Permanently delete your WorkerBee account and all associated data. This action cannot be undone.</p>
+                        <button class="btn-danger" onclick="deleteAccount()">
+                            <i class="fa-solid fa-trash"></i> Delete My Account
+                        </button>
+                    </div>
+
+                </div>
+
+                <!-- ── RIGHT COLUMN ── -->
+                <aside class="right-col">
+
+                    <!-- Wallet Card -->
+                    <div class="wallet-card">
+                        <div class="wallet-balance-box">
+                            <div class="wallet-balance-label">Available Balance</div>
+                            <div class="wallet-balance-amount">
+                                <span class="currency-symbol">₦</span><span id="wallet-amount">0.00</span>
+                            </div>
+                        </div>
+
+                        <div class="top-up-section">
+                            <h3 class="card-title">Fund Wallet</h3>
+                            <p class="top-up-instructions">Enter an amount and you'll be securely redirected to Paystack to complete the transaction.</p>
+
+                            <div class="top-up-form">
+                                <div class="form-group">
+                                    <label class="form-label" for="topUpAmount">Amount (₦)</label>
+                                    <input
+                                        type="number"
+                                        id="topUpAmount"
+                                        class="form-input"
+                                        placeholder="e.g. 10000"
+                                        min="100"
+                                    >
+                                </div>
+
+                                <button class="paystack-btn" id="pay-btn" onclick="initiateTopUp()">
+                                    <span class="paystack-btn-inner">
+                                        <i class="fa-solid fa-lock"></i>
+                                        PAY SECURELY
+                                    </span>
+                                    <span class="paystack-logo-text">Powered by <strong>Paystack</strong></span>
+                                </button>
+                            </div>
+
+                            <div class="secure-note">
+                                <i class="fa-solid fa-shield-halved"></i> SSL Encrypted &nbsp;·&nbsp;
+                                <i class="fa-solid fa-rotate-left"></i> Refundable
+                            </div>
+                        </div>
+                    </div>
+
+                </aside>
+
+            </div><!-- end profile-grid -->
+
+        </main>
+    </div>
+
+    <!-- Toast notification -->
+    <div class="toast" id="toast">
+        <i class="fa-solid fa-circle-check"></i>
+        <span id="toast-msg">Saved successfully.</span>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+
+        let _userEmail = '';
+        let _userId    = '';
+
+        // ── INIT ─────────────────────────────────────────────
+        window.addEventListener('DOMContentLoaded', async () => {
+            const { data: { user }, error } = await _supabase.auth.getUser();
+            if (error || !user) { window.location.href = 'signin.html'; return; }
+
+            _userEmail = user.email || '';
+            _userId    = user.id;
+
+            const fullName  = user.user_metadata.full_name || 'Client';
+            const parts     = fullName.split(' ');
+            const firstName = parts[0];
+            const lastName  = parts.slice(1).join(' ');
+            const initials  = parts.length >= 2
+                ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+                : parts[0].substring(0, 2).toUpperCase();
+
+            document.getElementById('greeting-name').textContent   = `Welcome, ${firstName}.`;
+            document.getElementById('avatar-initials').textContent = initials;
+
+            document.getElementById('firstName').value    = firstName;
+            document.getElementById('lastName').value     = lastName;
+            document.getElementById('emailAddress').value = _userEmail;
+
+            // Load profile extras from DB
+            const { data: profile } = await _supabase
+                .from('profiles')
+                .select('phone, address, wallet_balance')
+                .eq('id', _userId)
+                .single();
+
+            if (profile) {
+                if (profile.phone)   document.getElementById('phoneNumber').value = profile.phone;
+                if (profile.address) document.getElementById('userAddress').value = profile.address;
+
+                updateBalanceDisplay(profile.wallet_balance ?? 0);
+            }
+
+            await checkForPostPaymentReturn();
+        });
+
+        // ── SAVE PROFILE ──────────────────────────────────────
+        async function saveProfile() {
+            const btn = document.getElementById('saveProfileBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+
+            const firstName = document.getElementById('firstName').value.trim();
+            const lastName  = document.getElementById('lastName').value.trim();
+            const phone     = document.getElementById('phoneNumber').value.trim();
+            const address   = document.getElementById('userAddress').value.trim();
+
+            try {
+                await _supabase.auth.updateUser({
+                    data: { full_name: `${firstName} ${lastName}` }
+                });
+
+                const { error } = await _supabase
+                    .from('profiles')
+                    .upsert({ id: _userId, phone, address }, { onConflict: 'id' });
+
+                if (error) throw error;
+
+                showToast('Profile saved successfully.', 'success');
+                document.getElementById('greeting-name').textContent = `Welcome, ${firstName}.`;
+
+            } catch (err) {
+                showToast('Could not save profile: ' + err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Changes';
+            }
+        }
+
+        // ── CHANGE PASSWORD ───────────────────────────────────
+        async function changePassword() {
+            const newPwd     = document.getElementById('newPassword').value;
+            const confirmPwd = document.getElementById('confirmPassword').value;
+
+            if (!newPwd) { showToast('Please enter a new password.', 'error'); return; }
+            if (newPwd !== confirmPwd) { showToast('Passwords do not match.', 'error'); return; }
+            if (newPwd.length < 6) { showToast('Password must be at least 6 characters.', 'error'); return; }
+
+            const { error } = await _supabase.auth.updateUser({ password: newPwd });
+
+            if (error) {
+                showToast('Password update failed: ' + error.message, 'error');
+            } else {
+                showToast('Password updated successfully.', 'success');
+                document.getElementById('currentPassword').value = '';
+                document.getElementById('newPassword').value     = '';
+                document.getElementById('confirmPassword').value = '';
+            }
+        }
+
+        // ── PAYSTACK TOP-UP ───────────────────────────────────
+        async function initiateTopUp() {
+            const amountInput = document.getElementById('topUpAmount');
+            const amount      = parseInt(amountInput.value, 10);
+
+            if (!amount || amount < 100) {
+                showToast('Minimum top-up amount is ₦100.', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('pay-btn');
+            btn.disabled = true;
+            btn.querySelector('.paystack-btn-inner').innerHTML =
+                '<i class="fa-solid fa-spinner fa-spin"></i> GENERATING LINK…';
+
+            try {
+                const res = await fetch(`${WORKERBEE_CONFIG.PAY_SERVER_URL}/api/pay-wallet`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'ngrok-skip-browser-warning': 'true'
+                    },
+                    body: JSON.stringify({
+                        email:   _userEmail || 'test@workerbee.com',
+                        user_id: _userId,
+                        amount:  amount * 100   // convert to kobo
+                    })
+                });
+
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.message || 'Payment initialization failed');
+
+                sessionStorage.setItem('wb_pending_topup', amount);
+                window.location.href = data.payment_url;
+
+            } catch (err) {
+                showToast('Payment error: ' + err.message, 'error');
+                btn.disabled = false;
+                btn.querySelector('.paystack-btn-inner').innerHTML =
+                    '<i class="fa-solid fa-lock"></i> PAY SECURELY';
+            }
+        }
+
+        // ── LOGOUT ────────────────────────────────────────────
+        document.getElementById('logout-btn').addEventListener('click', async (e) => {
+            e.preventDefault();
+            await _supabase.auth.signOut();
+            window.location.href = 'signin.html';
+        });
+
+        // ── TOAST ─────────────────────────────────────────────
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon  = toast.querySelector('i');
+            document.getElementById('toast-msg').textContent = msg;
+
+            toast.className = `toast ${type}`;
+            icon.className  = type === 'success'
+                ? 'fa-solid fa-circle-check'
+                : 'fa-solid fa-circle-exclamation';
+
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3500);
+        }
+
+        async function logout() {
+            await _supabase.auth.signOut();
+            window.location.href = 'signin.html';
+        }
+
+        // ── DETECT POST-PAYMENT RETURN ────────────────────────────
+        async function checkForPostPaymentReturn() {
+            const params = new URLSearchParams(window.location.search);
+            if (!params.has('trxref')) return;
+
+            window.history.replaceState({}, '', window.location.pathname);
+
+            const topupAmount = parseInt(sessionStorage.getItem('wb_pending_topup') || '0', 10);
+            if (!topupAmount) return;
+
+            sessionStorage.removeItem('wb_pending_topup');
+
+            // Get current balance then add the top-up amount
+            const { data: profile } = await _supabase
+                .from('profiles')
+                .select('wallet_balance')
+                .eq('id', _userId)
+                .single();
+
+            const newBalance = (profile?.wallet_balance ?? 0) + topupAmount;
+
+            const { error } = await _supabase
+                .from('profiles')
+                .update({ wallet_balance: newBalance })
+                .eq('id', _userId);
+
+            if (error) {
+                showToast('Could not update balance: ' + error.message, 'error');
+                return;
+            }
+
+            updateBalanceDisplay(newBalance);
+            showToast('Wallet funded successfully! New balance: ₦' + newBalance.toLocaleString('en-NG', { minimumFractionDigits: 2 }), 'success');
+        }
+
+        function updateBalanceDisplay(balance) {
+            const formatted = '₦' + Number(balance).toLocaleString('en-NG', { minimumFractionDigits: 2 });
+            document.getElementById('wallet-amount').textContent         = Number(balance).toLocaleString('en-NG', { minimumFractionDigits: 2 });
+            document.getElementById('header-wallet-balance').textContent = formatted;
+        }
+
+        // ── DELETE ACCOUNT ────────────────────────────────
+        async function deleteAccount() {
+            console.log('User ID at delete time:', _userId);
+            const confirmed = confirm('Are you sure you want to permanently delete your account? This cannot be undone.');
+            if (!confirmed) return;
+
+            const doubleConfirmed = confirm('Last warning — all your data, orders, and wallet balance will be deleted forever. Continue?');
+            if (!doubleConfirmed) return;
+
+            try {
+                const res = await fetch(`${WORKERBEE_CONFIG.PAY_SERVER_URL}/api/delete-account`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: _userId })
+                });
+
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.message || 'Deletion failed');
+
+                await _supabase.auth.signOut();
+                window.location.href = 'signin.html';
+
+            } catch (err) {
+                showToast('Could not delete account: ' + err.message, 'error');
+            }
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WorkerBee - My Orders</title>
+    <link rel="stylesheet" href="my-orders.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+</head>
+<body>
+
+    <div class="dashboard-layout">
+
+        <!-- ── SIDEBAR ── -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="brand-name">Worker<span>Bee</span></div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item"><i class="fa-solid fa-border-all"></i> OVERVIEW</a>
+                <a href="book-service.html" class="nav-item"><i class="fa-solid fa-calendar-check"></i> BOOK A SERVICE</a>
+                <a href="my-orders.html" class="nav-item active"><i class="fa-solid fa-box-open"></i> MY ORDERS</a>
+                <a href="live-view.html" class="nav-item"><i class="fa-solid fa-tower-broadcast"></i> LIVE VIEW</a>
+                <a href="profile.html" class="nav-item"><i class="fa-regular fa-user"></i> PROFILE</a>
+                <a href="#" class="nav-item nav-logout" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> LOG OUT</a>
+            </nav>
+        </aside>
+
+        <!-- ── MAIN ── -->
+        <main class="main-content">
+
+            <!-- Header -->
+            <header class="top-header">
+                <div class="breadcrumb">
+                    <p class="breadcrumb-label">DASHBOARD / MY ORDERS</p>
+                    <h1 class="breadcrumb-title" id="greeting-name">Loading...</h1>
+                </div>
+                <div class="header-actions">
+                    <div class="wallet-pill">
+                        <i class="fa-solid fa-wallet wallet-icon"></i>
+                        <span class="wallet-balance" id="header-wallet-balance">₦0.00</span>
+                    </div>
+                    <button class="icon-btn"><i class="fa-regular fa-bell"></i></button>
+                    <div class="profile-avatar" id="avatar-initials"></div>
+                </div>
+            </header>
+
+            <!-- Page Title + Filter Bar -->
+            <div class="page-title-row">
+                <div class="page-title">
+                    <h2>My Orders</h2>
+                    <p>Track and manage all your service bookings in one place.</p>
+                </div>
+                <a href="book-service.html" class="btn-new-order">
+                    <i class="fa-solid fa-plus"></i> New Order
+                </a>
+            </div>
+
+            <!-- Stats Strip -->
+            <div class="stats-strip">
+                <div class="stat-pill">
+                    <span class="stat-value" id="stat-total">0</span>
+                    <span class="stat-label">Total Orders</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-pill">
+                    <span class="stat-value accent" id="stat-active">0</span>
+                    <span class="stat-label">Active</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-pill">
+                    <span class="stat-value green" id="stat-completed">0</span>
+                    <span class="stat-label">Completed</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-pill">
+                    <span class="stat-value muted" id="stat-cancelled">0</span>
+                    <span class="stat-label">Cancelled</span>
+                </div>
+            </div>
+
+            <!-- Filter Tabs -->
+            <div class="filter-tabs">
+                <button class="filter-tab active" data-filter="all">All Orders</button>
+                <button class="filter-tab" data-filter="active">Active</button>
+                <button class="filter-tab" data-filter="completed">Completed</button>
+                <button class="filter-tab" data-filter="cancelled">Cancelled</button>
+            </div>
+
+            <!-- Orders List -->
+            <div class="orders-container" id="orders-container">
+                <div class="loading-state">
+                    <i class="fa-solid fa-spinner fa-spin"></i>
+                    <p>Loading your orders...</p>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+
+        let _allOrders = [];
+
+        // ── INIT ─────────────────────────────────────────────
+        window.addEventListener('DOMContentLoaded', async () => {
+            const { data: { user }, error } = await _supabase.auth.getUser();
+            if (error || !user) { window.location.href = 'signin.html'; return; }
+
+            const fullName  = user.user_metadata.full_name || 'Client';
+            const parts     = fullName.split(' ');
+            const firstName = parts[0];
+            const initials  = parts.length >= 2
+                ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+                : parts[0].substring(0, 2).toUpperCase();
+
+            document.getElementById('greeting-name').textContent   = `Welcome, ${firstName}.`;
+            document.getElementById('avatar-initials').textContent = initials;
+
+            // Wallet balance
+            const { data: profile } = await _supabase
+                .from('profiles')
+                .select('wallet_balance')
+                .eq('id', user.id)
+                .single();
+
+            if (profile) {
+                document.getElementById('header-wallet-balance').textContent =
+                    '₦' + Number(profile.wallet_balance ?? 0).toLocaleString('en-NG', { minimumFractionDigits: 2 });
+            }
+
+            // Fetch orders
+            await fetchOrders(user.id);
+
+            // Filter tabs
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    renderOrders(tab.dataset.filter);
+                });
+            });
+        });
+
+        // ── FETCH ─────────────────────────────────────────────
+        async function fetchOrders(userId) {
+            const { data: orders, error } = await _supabase
+                .from('service_tickets')
+                .select('*')
+                .eq('user_id', userId)
+                .order('created_at', { ascending: false });
+
+            if (error || !orders) {
+                renderEmpty();
+                return;
+            }
+
+            _allOrders = orders;
+
+            // Stats
+            const total     = orders.length;
+            const active    = orders.filter(o => !['completed','cancelled'].includes((o.status||'').toLowerCase())).length;
+            const completed = orders.filter(o => (o.status||'').toLowerCase() === 'completed').length;
+            const cancelled = orders.filter(o => (o.status||'').toLowerCase() === 'cancelled').length;
+
+            document.getElementById('stat-total').textContent     = total;
+            document.getElementById('stat-active').textContent    = active;
+            document.getElementById('stat-completed').textContent = completed;
+            document.getElementById('stat-cancelled').textContent = cancelled;
+
+            renderOrders('all');
+        }
+
+        // ── RENDER ────────────────────────────────────────────
+        function renderOrders(filter) {
+            const filtered = _allOrders.filter(o => {
+                const s = (o.status || '').toLowerCase();
+                if (filter === 'all')       return true;
+                if (filter === 'active')    return !['completed','cancelled'].includes(s);
+                if (filter === 'completed') return s === 'completed';
+                if (filter === 'cancelled') return s === 'cancelled';
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                renderEmpty(filter);
+                return;
+            }
+
+            const container = document.getElementById('orders-container');
+            container.innerHTML = filtered.map(order => buildOrderCard(order)).join('');
+        }
+
+        function buildOrderCard(order) {
+            const status    = order.status || 'Pending';
+            const statusKey = status.toLowerCase();
+            const category  = order.category || 'General Service';
+            const date      = new Date(order.created_at).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' });
+            const shortId   = (order.id || '').substring(0, 6).toUpperCase();
+            const price     = order.price ? '₦' + Number(order.price).toLocaleString('en-NG') : '—';
+            const feePaid   = order.inspection_fee_paid;
+
+            const iconMap = {
+                'electrical': 'fa-bolt',
+                'plumbing':   'fa-faucet-drip',
+                'carpentry':  'fa-hammer',
+                'mechanical': 'fa-gear',
+            };
+            const icon = iconMap[category.toLowerCase()] || 'fa-toolbox';
+
+            const statusConfig = {
+                'completed':          { cls: 'completed',   label: 'Completed' },
+                'cancelled':          { cls: 'cancelled',   label: 'Cancelled' },
+                'ready for inspection':{ cls: 'active', label: 'Preparing Quote' },
+                'pending':            { cls: 'pending',     label: 'Pending' },
+                'in progress':        { cls: 'active',      label: 'In Progress' },
+            };
+            const sc = statusConfig[statusKey] || { cls: 'pending', label: status };
+
+            return `
+            <div class="order-card">
+                <div class="order-card-left">
+                    <div class="order-icon-box">
+                        <i class="fa-solid ${icon}"></i>
+                    </div>
+                    <div class="order-info">
+                        <div class="order-top-row">
+                            <h3 class="order-name">${category}</h3>
+                            <span class="status-badge ${sc.cls}">${sc.label}</span>
+                        </div>
+                        <div class="order-meta-row">
+                            <span class="order-meta"><i class="fa-regular fa-calendar"></i> ${date}</span>
+                            <span class="order-meta"><i class="fa-solid fa-hashtag"></i> ${shortId}</span>
+                            ${order.address ? `<span class="order-meta"><i class="fa-solid fa-location-dot"></i> ${order.address}</span>` : ''}
+                        </div>
+                        ${order.summary ? `<p class="order-summary">${order.summary}</p>` : ''}
+                    </div>
+                </div>
+                <div class="order-card-right">
+                    <div class="order-price-col">
+                        <span class="order-price-label">INSPECTION FEE</span>
+                        <span class="order-price-value">${feePaid ? '<span class="fee-paid"><i class="fa-solid fa-circle-check"></i> ₦5,000 Paid</span>' : '<span class="fee-unpaid">Unpaid</span>'}</span>
+                    </div>
+                    <div class="order-price-col">
+                        <span class="order-price-label">TOTAL</span>
+                        <span class="order-price-value total-val">${price}</span>
+                    </div>
+                    ${sc.cls === 'active' ? (() => {
+                        if (statusKey === 'Quote being prepared') {
+                            return `<a href="#" class="btn-track"
+                                        onclick="sessionStorage.setItem('wb_ticket_id','${order.id}');
+                                                sessionStorage.setItem('wb_ticket', JSON.stringify({type:${JSON.stringify(order.category||'')},location:${JSON.stringify(order.address||'')}}))">
+                                        <i class="fa-solid fa-clipboard-check"></i> View Report
+                                    </a>`;
+                        }
+                        return `<a href="#" class="btn-track">
+                                    <i class="fa-solid fa-satellite-dish"></i> Track
+                                </a>`;
+                    })() : ''}
+                </div>
+            </div>`;
+        }
+
+        function renderEmpty(filter) {
+            const msg = filter && filter !== 'all'
+                ? `No ${filter} orders found.`
+                : "You haven't placed any orders yet.";
+            document.getElementById('orders-container').innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon-wrap">
+                        <i class="fa-solid fa-box-open"></i>
+                    </div>
+                    <h3>${msg}</h3>
+                    <p>When you book a service, your orders will appear here.</p>
+                    <a href="book-service.html" class="btn-primary">
+                        <i class="fa-solid fa-plus"></i> Book a Service
+                    </a>
+                </div>`;
+        }
+
+        // ── LOGOUT ────────────────────────────────────────────
+        async function logout() {
+            await _supabase.auth.signOut();
+            window.location.href = 'signin.html';
+        }
+    </script>
+
+</body>
+</html>

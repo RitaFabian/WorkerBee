@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WorkerBee - Inspection Complete</title>
+    <link rel="stylesheet" href="inspection-complete.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <div class="dashboard-layout">
+
+        <!-- ── SIDEBAR ── -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="brand-name">Worker<span>Bee</span></div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item"><i class="fa-solid fa-border-all"></i> OVERVIEW</a>
+                <a href="book-service.html" class="nav-item active"><i class="fa-solid fa-calendar-check"></i> BOOK A SERVICE</a>
+                <a href="my-orders.html" class="nav-item"><i class="fa-solid fa-box-open"></i> MY ORDERS</a>
+                <a href="live-view.html" class="nav-item"><i class="fa-solid fa-tower-broadcast"></i> LIVE VIEW</a>
+                <a href="profile.html" class="nav-item"><i class="fa-regular fa-user"></i> PROFILE</a>
+                <a href="#" class="nav-item nav-logout" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> LOG OUT</a>
+            </nav>
+        </aside>
+
+        <!-- ── MAIN ── -->
+        <main class="main-content">
+
+            <!-- Header -->
+            <header class="top-header">
+                <div class="breadcrumb">
+                    <p class="breadcrumb-label">DASHBOARD / BOOK A SERVICE</p>
+                    <h1 class="breadcrumb-title" id="greeting-name">Welcome.</h1>
+                </div>
+                <div class="header-actions">
+                    <div class="wallet-pill">
+                        <i class="fa-solid fa-wallet wallet-icon"></i>
+                        <span class="wallet-balance" id="header-wallet-balance">₦0.00</span>
+                    </div>
+                    <button class="icon-btn"><i class="fa-regular fa-bell"></i></button>
+                    <div class="profile-avatar" id="avatar-initials"></div>
+                </div>
+            </header>
+
+            <!-- Progress Stepper -->
+            <div class="progress-stepper">
+                <div class="step completed">
+                    <div class="step-circle"><i class="fa-solid fa-check"></i></div>
+                    <div class="step-label">SPECIFICATION</div>
+                </div>
+                <div class="step-line completed-line"></div>
+                <div class="step completed">
+                    <div class="step-circle"><i class="fa-solid fa-check"></i></div>
+                    <div class="step-label">PAYMENT</div>
+                </div>
+                <div class="step-line completed-line"></div>
+                <div class="step completed">
+                    <div class="step-circle"><i class="fa-solid fa-check"></i></div>
+                    <div class="step-label">WORKER<br>DISPATCHED</div>
+                </div>
+                <div class="step-line completed-line"></div>
+                <div class="step completed">
+                    <div class="step-circle"><i class="fa-solid fa-check"></i></div>
+                    <div class="step-label">INSPECTION<br>ONGOING</div>
+                </div>
+                <div class="step-line completed-line"></div>
+                <div class="step active">
+                    <div class="step-circle">5</div>
+                    <div class="step-label">INSPECTION<br>COMPLETE</div>
+                </div>
+            </div>
+
+            <!-- Page Title -->
+            <div class="page-title">
+                <h2>Inspection Complete</h2>
+                <p>Your artisan has finished the on-site inspection. A detailed quote is on its way.</p>
+            </div>
+
+            <!-- Content Grid -->
+            <section class="content-grid">
+
+                <!-- Left col -->
+                <div class="left-col">
+
+                    <!-- Success banner -->
+                    <div class="success-banner">
+                        <div class="success-icon-wrap">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                        <div class="success-text">
+                            <h3>Inspection Verified &amp; Logged</h3>
+                            <p>The full body-cam recording of this inspection has been saved to undergo additional review by our in-house artisans.</p>
+                        </div>
+                    </div>
+
+                    <!-- What happens next -->
+                    <div class="next-steps-card">
+                        <h3 class="card-title">What Happens Next</h3>
+                        <div class="next-steps">
+
+                            <div class="next-step active-step">
+                                <div class="step-icon-box">
+                                    <i class="fa-solid fa-file-invoice"></i>
+                                </div>
+                                <div class="next-step-body">
+                                    <h4>Quote Being Prepared</h4>
+                                    <p>Your artisan is compiling a full cost breakdown based on what was found during the inspection. This typically takes 30–60 minutes.</p>
+                                    <span class="step-status pending"><span class="pulse-dot"></span> In Progress</span>
+                                </div>
+                            </div>
+
+                            <div class="next-step">
+                                <div class="step-icon-box muted">
+                                    <i class="fa-solid fa-envelope"></i>
+                                </div>
+                                <div class="next-step-body">
+                                    <h4>You'll Receive a Quote</h4>
+                                    <p>A detailed quote will be sent to your registered email and will also appear in your dashboard under My Orders.</p>
+                                    <span class="step-status waiting">Awaiting quote dispatch</span>
+                                </div>
+                            </div>
+
+                            <div class="next-step">
+                                <div class="step-icon-box muted">
+                                    <i class="fa-solid fa-handshake"></i>
+                                </div>
+                                <div class="next-step-body">
+                                    <h4>Review &amp; Approve</h4>
+                                    <p>You choose whether to accept the quote and proceed with the repair. No charges are made without your explicit approval.</p>
+                                    <span class="step-status waiting">Pending your approval</span>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Right col -->
+                <aside class="details-section">
+
+                    <!-- Artisan card -->
+                    <div class="info-card">
+                        <h3 class="card-title">Artisan Report</h3>
+
+                        <div class="profile-row">
+                            <div class="artisan-avatar" id="artisan-avatar">MO</div>
+                            <div class="artisan-info">
+                                <h4 class="artisan-name" id="artisan-name">Marcus Ogbonna</h4>
+                                <div class="badge-row">
+                                    <span class="verified-badge"><i class="fa-solid fa-shield-halved"></i> VERIFIED</span>
+                                    <span class="rating-badge"><i class="fa-solid fa-star"></i> <span id="artisan-rating">4.8</span></span>
+                                </div>
+                                <span class="skill-tag" id="artisan-skill">Electrical &amp; Mechatronics</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-group">
+                            <label>INSPECTION STATUS</label>
+                            <p class="completed-status"><i class="fa-solid fa-circle-check"></i> Completed</p>
+                        </div>
+                        <div class="detail-group">
+                            <label>QUOTE STATUS</label>
+                            <p class="pending-status"><i class="fa-solid fa-clock"></i> Being Prepared</p>
+                        </div>
+                        <div class="detail-group">
+                            <label>ESTIMATED DELIVERY</label>
+                            <p id="quote-eta">Within 30–60 minutes</p>
+                        </div>
+
+                        <!-- Rate artisan -->
+                        <div class="rate-section">
+                            <p class="rate-label">Rate your experience so far</p>
+                            <div class="star-row" id="star-row">
+                                <i class="fa-regular fa-star" data-val="1"></i>
+                                <i class="fa-regular fa-star" data-val="2"></i>
+                                <i class="fa-regular fa-star" data-val="3"></i>
+                                <i class="fa-regular fa-star" data-val="4"></i>
+                                <i class="fa-regular fa-star" data-val="5"></i>
+                            </div>
+                            <p class="rate-hint" id="rate-hint">Tap to rate</p>
+                        </div>
+                    </div>
+
+                    <!-- Job summary card -->
+                    <div class="info-card">
+                        <h3 class="card-title">Inspection Summary</h3>
+
+                        <div class="detail-group">
+                            <label>TICKET ID</label>
+                            <p id="ticket-id">WB-2026-0001</p>
+                        </div>
+                        <div class="detail-group">
+                            <label>SERVICE TYPE</label>
+                            <p id="service-type">On-site Inspection</p>
+                        </div>
+                        <div class="detail-group">
+                            <label>LOCATION</label>
+                            <p id="job-location">Liberty Holdings Hotel, Kubwa, Abuja</p>
+                        </div>
+                        <div class="detail-group">
+                            <label>INSPECTION FEE PAID</label>
+                            <p class="completed-status"><i class="fa-solid fa-circle-check"></i> ₦5,000.00 — Confirmed</p>
+                        </div>
+
+                        <a href="dashboard.html" class="btn-secondary" style="margin-top: 8px;">
+                            <i class="fa-solid fa-border-all"></i> Back to Dashboard
+                        </a>
+                    </div>
+
+                </aside>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+    <script>
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            const { data: { user } } = await _supabase.auth.getUser();
+            if (!user) { window.location.href = 'signin.html'; return; }
+
+            const fullName  = user.user_metadata.full_name || 'Client';
+            const firstName = fullName.split(' ')[0];
+            const parts     = fullName.split(' ');
+            const initials  = parts.length >= 2
+                ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+                : parts[0].substring(0, 2).toUpperCase();
+
+            document.getElementById('greeting-name').textContent   = `Welcome, ${firstName}.`;
+            document.getElementById('avatar-initials').textContent = initials;
+
+            const { data: profile } = await _supabase
+                .from('profiles')
+                .select('wallet_balance')
+                .eq('id', user.id)
+                .single();
+
+            if (profile) {
+                document.getElementById('header-wallet-balance').innerText = '₦' + Number(profile.wallet_balance ?? 0).toLocaleString('en-NG', { minimumFractionDigits: 2 });
+            }
+
+            const artisan  = JSON.parse(sessionStorage.getItem('wb_artisan')  || '{}');
+            const ticket   = JSON.parse(sessionStorage.getItem('wb_ticket')   || '{}');
+            const ticketId = sessionStorage.getItem('wb_ticket_id') || null;
+
+            if (artisan.name) {
+                document.getElementById('artisan-name').textContent = artisan.name;
+                const ai = artisan.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+                document.getElementById('artisan-avatar').textContent = ai;
+            }
+            if (artisan.rating) document.getElementById('artisan-rating').textContent = artisan.rating;
+            if (artisan.skill)  document.getElementById('artisan-skill').textContent  = artisan.skill;
+            if (ticket.type)    document.getElementById('service-type').textContent   = ticket.type;
+            if (ticket.location)document.getElementById('job-location').textContent   = ticket.location;
+            if (ticketId)       document.getElementById('ticket-id').textContent      = ticketId;
+
+            // ── SYNC TO SUPABASE ──────────────────────────────────────
+            if (ticketId && user) {
+                const updates = {
+                    status:              'ready for inspection',
+                    inspection_fee_paid: true,
+                };
+                if (ticket.type)     updates.category = ticket.type;
+                if (ticket.location) updates.address  = ticket.location;
+                if (artisan.name)    updates.summary  = `Inspected by ${artisan.name}. Quote being prepared.`;
+
+                const { error: syncErr } = await _supabase
+                    .from('service_tickets')
+                    .update(updates)
+                    .eq('id', ticketId)
+                    .eq('user_id', user.id);
+
+                if (syncErr) console.warn('Order sync failed:', syncErr.message);
+            }
+
+            // ── STAR RATING ──
+            const stars   = document.querySelectorAll('#star-row i');
+            const hint    = document.getElementById('rate-hint');
+            const labels  = ['', 'Poor', 'Fair', 'Good', 'Great', 'Excellent'];
+            let selected  = 0;
+
+            stars.forEach(star => {
+                star.addEventListener('mouseenter', () => {
+                    const v = +star.dataset.val;
+                    stars.forEach(s => {
+                        s.classList.toggle('fa-solid', +s.dataset.val <= v);
+                        s.classList.toggle('fa-regular', +s.dataset.val > v);
+                    });
+                    hint.textContent = labels[v];
+                });
+                star.addEventListener('mouseleave', () => {
+                    stars.forEach(s => {
+                        s.classList.toggle('fa-solid', +s.dataset.val <= selected);
+                        s.classList.toggle('fa-regular', +s.dataset.val > selected);
+                    });
+                    hint.textContent = selected ? labels[selected] : 'Tap to rate';
+                });
+                star.addEventListener('click', () => {
+                    selected = +star.dataset.val;
+                    hint.textContent = labels[selected];
+                    // TODO: persist rating to Supabase
+                });
+            });
+        });
+
+        async function logout() {
+            await _supabase.auth.signOut();
+            window.location.href = 'signin.html';
+        }
+    </script>
+</body>
+</html>

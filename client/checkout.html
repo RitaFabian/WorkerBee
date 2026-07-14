@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WorkerBee - Secure Checkout</title>
+    <link rel="stylesheet" href="checkout.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <div class="dashboard-layout">
+
+        <!-- ── SIDEBAR ── -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="brand-name">Worker<span>Bee</span></div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item"><i class="fa-solid fa-border-all"></i> OVERVIEW</a>
+                <a href="book-service.html" class="nav-item active"><i class="fa-solid fa-calendar-check"></i> BOOK A SERVICE</a>
+                <a href="my-orders.html" class="nav-item"><i class="fa-solid fa-box-open"></i> MY ORDERS</a>
+                <a href="live-view.html" class="nav-item"><i class="fa-solid fa-tower-broadcast"></i> LIVE VIEW</a>
+                <a href="profile.html" class="nav-item"><i class="fa-regular fa-user"></i> PROFILE</a>
+                <a href="#" class="nav-item nav-logout" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> LOG OUT</a>
+            </nav>
+        </aside>
+
+        <!-- ── MAIN ── -->
+        <main class="main-content">
+
+            <!-- Header -->
+            <header class="top-header">
+                <div class="breadcrumb">
+                    <p class="breadcrumb-label">DASHBOARD / BOOK A SERVICE</p>
+                    <h1 class="breadcrumb-title" id="greeting-name">Welcome, Amaka Okafor.</h1>
+                </div>
+                <div class="header-actions">
+                    <div class="wallet-pill">
+                        <i class="fa-solid fa-wallet wallet-icon"></i>
+                        <span class="wallet-balance" id="header-wallet-balance">₦0.00</span>
+                    </div>
+                    <button class="icon-btn"><i class="fa-regular fa-bell"></i></button>
+                    <div class="profile-avatar" id="avatar-initials">AO</div>
+                </div>
+            </header>
+
+            <!-- Progress Stepper -->
+            <div class="progress-stepper">
+                <div class="step completed">
+                    <div class="step-circle"><i class="fa-solid fa-check"></i></div>
+                    <div class="step-label">SPECIFICATION</div>
+                </div>
+                <div class="step-line completed-line"></div>
+                <div class="step active">
+                    <div class="step-circle">2</div>
+                    <div class="step-label">PAYMENT</div>
+                </div>
+                <div class="step-line"></div>
+                <div class="step">
+                    <div class="step-circle">3</div>
+                    <div class="step-label">WORKER<br>DISPATCHED</div>
+                </div>
+                <div class="step-line"></div>
+                <div class="step">
+                    <div class="step-circle">4</div>
+                    <div class="step-label">INSPECTION<br>ONGOING</div>
+                </div>
+                <div class="step-line"></div>
+                <div class="step">
+                    <div class="step-circle">5</div>
+                    <div class="step-label">INSPECTION<br>COMPLETE</div>
+                </div>
+            </div>
+
+            <!-- Page Title -->
+            <div class="page-title">
+                <h2>Secure Checkout</h2>
+                <p>Review your service details and confirm payment to dispatch your artisan.</p>
+            </div>
+
+            <!-- Checkout Card -->
+            <div class="checkout-card">
+
+                <!-- Left: Job Summary -->
+                <div class="job-summary">
+                    <div class="job-summary-header">
+                        <span class="section-eyebrow">SERVICE DETAILS</span>
+                        <span class="ai-tag"><i class="fa-solid fa-robot"></i> AI Triaged</span>
+                    </div>
+
+                    <div class="job-detail-row">
+                        <div class="job-icon-box">
+                            <i class="fa-solid fa-bolt"></i>
+                        </div>
+                        <div class="job-detail-text">
+                            <p class="job-detail-label">SERVICE TYPE</p>
+                            <p class="job-detail-value" id="service-type">Electrical Works</p>
+                        </div>
+                    </div>
+
+                    <div class="job-detail-row">
+                        <div class="job-icon-box">
+                            <i class="fa-solid fa-location-dot"></i>
+                        </div>
+                        <div class="job-detail-text">
+                            <p class="job-detail-label">SERVICE ZONE</p>
+                            <p class="job-detail-value" id="service-zone">Jabi, Abuja</p>
+                        </div>
+                    </div>
+
+                    <div class="job-detail-row">
+                        <div class="job-icon-box">
+                            <i class="fa-solid fa-user-gear"></i>
+                        </div>
+                        <div class="job-detail-text">
+                            <p class="job-detail-label">ASSIGNED ARTISAN</p>
+                            <p class="job-detail-value" id="artisan-name">Chinedu O.</p>
+                            <p class="artisan-rating"><i class="fa-solid fa-star"></i> <span id="artisan-rating">4.9</span> · Verified</p>
+                        </div>
+                    </div>
+
+                    <div class="job-detail-row">
+                        <div class="job-icon-box urgency-high">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <div class="job-detail-text">
+                            <p class="job-detail-label">URGENCY</p>
+                            <p class="job-detail-value" id="urgency-level">High Priority</p>
+                        </div>
+                    </div>
+
+                    <div class="issue-summary-box">
+                        <p class="job-detail-label">ISSUE SUMMARY</p>
+                        <p class="issue-summary-text" id="issue-summary">Generator won't start and the changeover switch is sparking when touched.</p>
+                    </div>
+
+                    <!-- Security note -->
+                    <div class="security-note">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <p>Your artisan will carry a live body cam throughout the job. You can watch the entire inspection from your dashboard.</p>
+                    </div>
+                </div>
+
+                <!-- Divider -->
+                <div class="checkout-divider"></div>
+
+                <!-- Right: Payment Summary -->
+                <div class="payment-summary">
+                    <span class="section-eyebrow">PAYMENT SUMMARY</span>
+
+                    <div class="price-rows">
+                        <div class="price-row">
+                            <span class="price-label">Standard Inspection Fee</span>
+                            <span class="price-value">₦5,000.00</span>
+                        </div>
+                        <div class="price-row">
+                            <span class="price-label">Platform Fee</span>
+                            <span class="price-value free">FREE</span>
+                        </div>
+                        <div class="price-row">
+                            <span class="price-label">Estimated Arrival</span>
+                            <span class="price-value arrival">~45 mins</span>
+                        </div>
+                    </div>
+
+                    <div class="total-box">
+                        <div class="total-row">
+                            <span class="total-label">TOTAL PAYABLE</span>
+                            <span class="total-amount">₦5,000</span>
+                        </div>
+                        <p class="total-note">Inspection fee is deducted from your final bill if you proceed with the repair.</p>
+                    </div>
+
+                    <!-- Paystack Button -->
+                    <button class="paystack-btn" id="pay-btn" onclick="initiatePayment()">
+                        <span class="paystack-btn-inner">
+                            <i class="fa-solid fa-lock"></i>
+                            PAY ₦5,000 SECURELY
+                        </span>
+                        <span class="paystack-logo-text">Powered by <strong>Paystack</strong></span>
+                    </button>
+
+                    <div class="pay-badges">
+                        <span><i class="fa-solid fa-shield-halved"></i> SSL Encrypted</span>
+                        <span><i class="fa-solid fa-rotate-left"></i> Refundable</span>
+                        <span><i class="fa-solid fa-lock"></i> Secure Checkout</span>
+                    </div>
+
+                    <p class="pay-terms">
+                        By completing this payment you agree to WorkerBee's
+                        <a href="#">Terms of Service</a> and <a href="#">Refund Policy</a>.
+                    </p>
+                </div>
+
+            </div><!-- end checkout-card -->
+
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+
+    <script>
+        window.addEventListener('DOMContentLoaded', async () => {
+            // Auth check & personalisation
+            const { data: { user } } = await _supabase.auth.getUser();
+            if (!user) { window.location.href = 'signin.html'; return; }
+
+            const fullName  = user.user_metadata.full_name || 'Client';
+            const firstName = fullName.split(' ')[0];
+            const parts     = fullName.split(' ');
+            const initials  = parts.length >= 2
+                ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+                : parts[0].substring(0, 2).toUpperCase();
+
+            document.getElementById('greeting-name').textContent  = `Welcome, ${firstName}.`;
+            document.getElementById('avatar-initials').textContent = initials;
+
+            const { data: profile } = await _supabase
+                .from('profiles')
+                .select('wallet_balance')
+                .eq('id', user.id)
+                .single();
+
+            if (profile) {
+                document.getElementById('header-wallet-balance').innerText = '₦' + Number(profile.wallet_balance ?? 0).toLocaleString('en-NG', { minimumFractionDigits: 2 });
+            }
+
+            // Restore sessionStorage state
+            const ticket   = JSON.parse(sessionStorage.getItem('wb_ticket')  || '{}');
+            const artisan  = JSON.parse(sessionStorage.getItem('wb_artisan') || '{}');
+            const ticketId = sessionStorage.getItem('wb_ticket_id') || null;
+            if (!ticketId) { window.location.href = 'book-service.html'; return; } // no ticket = go back
+            const email    = user.email || '';
+
+            if (ticket.category) document.getElementById('service-type').textContent  = ticket.category;
+            if (ticket.summary)  document.getElementById('issue-summary').textContent = ticket.summary;
+            if (ticket.urgency)  document.getElementById('urgency-level').textContent = ticket.urgency === 'high' ? 'High Priority' : 'Standard';
+            if (artisan.name)    document.getElementById('artisan-name').textContent  = artisan.name;
+            if (artisan.rating)  document.getElementById('artisan-rating').textContent = artisan.rating;
+            if (artisan.zone)    document.getElementById('service-zone').textContent  = artisan.zone + ', Abuja';
+
+            if (ticket.urgency === 'low') {
+                document.querySelector('.urgency-high')?.classList.replace('urgency-high', 'urgency-low');
+            }
+
+            window._ticketId = ticketId;
+            window._email    = email;
+        });
+
+        async function initiatePayment() {
+            const btn = document.getElementById('pay-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="paystack-btn-inner"><i class="fa-solid fa-spinner fa-spin"></i> GENERATING LINK…</span>';
+
+            try {
+                const res = await fetch(`${WORKERBEE_CONFIG.PAY_SERVER_URL}/api/pay-inspection`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': 'true' },
+                    body: JSON.stringify({ email: window._email || 'test@workerbee.com', ticket_id: window._ticketId || 'TKT-TEST' })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.message || 'Payment failed');
+                window.location.href = data.payment_url;
+            } catch (err) {
+                btn.disabled = false;
+                btn.innerHTML = `<span class="paystack-btn-inner"><i class="fa-solid fa-lock"></i> PAY ₦5,000 SECURELY</span><span class="paystack-logo-text">Powered by <strong>Paystack</strong></span>`;
+                alert('Payment error: ' + err.message);
+            }
+        }
+
+        async function logout() {
+            await _supabase.auth.signOut();
+            window.location.href = 'signin.html';
+        }
+    </script>
+
+</body>
+</html>

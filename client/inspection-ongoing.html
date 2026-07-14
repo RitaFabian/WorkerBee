@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WorkerBee - Inspection Ongoing</title>
+    <link rel="stylesheet" href="inspection-ongoing.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+</head>
+<body>
+
+    <div class="dashboard-layout">
+
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="brand-name">Worker<span>Bee</span></div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item"><i class="fa-solid fa-border-all"></i> OVERVIEW</a>
+                <a href="book-service.html" class="nav-item active"><i class="fa-solid fa-calendar-check"></i> BOOK A SERVICE</a>
+                <a href="my-orders.html" class="nav-item"><i class="fa-solid fa-box-open"></i> MY ORDERS</a>
+                <a href="live-view.html" class="nav-item"><i class="fa-solid fa-tower-broadcast"></i> LIVE VIEW</a>
+                <a href="profile.html" class="nav-item"><i class="fa-regular fa-user"></i> PROFILE</a>
+                <a href="#" class="nav-item nav-logout" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> LOG OUT</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+
+            <header class="top-header">
+                <div class="breadcrumb">
+                    <p class="breadcrumb-label">DASHBOARD / BOOK A SERVICE</p>
+                    <h1 class="breadcrumb-title" id="greeting-name">Welcome.</h1>
+                </div>
+                <div class="header-actions">
+                    <div class="wallet-pill">
+                        <i class="fa-solid fa-wallet wallet-icon"></i>
+                        <span class="wallet-balance" id="header-wallet-balance">₦0.00</span>
+                    </div>
+                    <button class="icon-btn"><i class="fa-regular fa-bell"></i></button>
+                    <div class="profile-avatar" id="avatar-initials"></div>
+                </div>
+            </header>
+
+            <div class="progress-stepper">
+                <div class="step completed">
+                    <div class="step-circle"><i class="fa-solid fa-check"></i></div>
+                    <div class="step-label">SPECIFICATION</div>
+                </div>
+                <div class="step-line completed-line"></div>
+                <div class="step completed">
+                    <div class="step-circle"><i class="fa-solid fa-check"></i></div>
+                    <div class="step-label">PAYMENT</div>
+                </div>
+                <div class="step-line completed-line"></div>
+                <div class="step completed">
+                    <div class="step-circle"><i class="fa-solid fa-check"></i></div>
+                    <div class="step-label">WORKER<br>DISPATCHED</div>
+                </div>
+                <div class="step-line completed-line"></div>
+                <div class="step active">
+                    <div class="step-circle">4</div>
+                    <div class="step-label">INSPECTION<br>ONGOING</div>
+                </div>
+                <div class="step-line"></div>
+                <div class="step">
+                    <div class="step-circle">5</div>
+                    <div class="step-label">INSPECTION<br>COMPLETE</div>
+                </div>
+            </div>
+
+            <div class="page-title">
+                <h2>Inspection Ongoing</h2>
+                <p>Live inspection in progress. Your artisan is on-site.</p>
+            </div>
+
+            <section class="content-grid">
+
+                <div class="left-col">
+                    <div class="live-feed-panel">
+                        <div class="feed-placeholder" id="feed-placeholder">
+                            <i class="fa-solid fa-video"></i>
+                            <span>Live Body-Cam Feed</span>
+                            <span class="feed-hint">Stream will appear here once artisan activates camera</span>
+                        </div>
+                        <video id="remoteVideo" autoplay playsinline muted
+                            style="position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; display:none; border-radius: inherit;">
+                        </video>
+                        <div class="feed-live-badge">
+                            <span class="live-dot"></span> LIVE
+                        </div>
+                        <div class="feed-status-bar">
+                            <div class="feed-status-left">
+                                <span class="feed-status-label">CURRENT ACTIVITY</span>
+                                <span class="feed-status-value" id="artisan-activity">Checking Electrical Wiring</span>
+                            </div>
+                            <a href="live-view.html" class="feed-open-btn">
+                                Open Full Feed <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <aside class="details-section">
+                    <div class="info-card">
+                        <h3 class="card-title">Assigned Artisan</h3>
+                        <div class="profile-row">
+                            <div class="artisan-avatar" id="artisan-avatar">--</div>
+                            <div class="artisan-info">
+                                <h4 class="artisan-name" id="artisan-name">—</h4>
+                                <div class="badge-row">
+                                    <span class="verified-badge"><i class="fa-solid fa-shield-halved"></i> VERIFIED</span>
+                                    <span class="rating-badge"><i class="fa-solid fa-star"></i> <span id="artisan-rating">—</span></span>
+                                </div>
+                                <span class="skill-tag" id="artisan-skill">—</span>
+                            </div>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn-primary"><i class="fa-solid fa-phone"></i> Call Artisan</button>
+                            <button class="btn-secondary"><i class="fa-regular fa-message"></i> Message</button>
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <h3 class="card-title">Job Details</h3>
+                        <div class="detail-group">
+                            <label>TICKET ID</label>
+                            <p id="ticket-id">—</p>
+                        </div>
+                        <div class="detail-group">
+                            <label>SERVICE TYPE</label>
+                            <p id="service-type">On-site Inspection</p>
+                        </div>
+                        <div class="detail-group">
+                            <label>LOCATION</label>
+                            <p id="job-location">—</p>
+                        </div>
+                        <div class="detail-group">
+                            <label>REQUESTED ON</label>
+                            <p id="requested-on">—</p>
+                        </div>
+                        <div class="detail-group">
+                            <label>INSPECTION FEE PAID</label>
+                            <p class="paid-status"><i class="fa-solid fa-circle-check"></i> ₦5,000.00 — Confirmed</p>
+                        </div>
+                    </div>
+                </aside>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        // ── PAGE DATA ─────────────────────────────────────────────────────────
+        window.addEventListener('DOMContentLoaded', async () => {
+            const { data: { user } } = await _supabase.auth.getUser();
+            if (!user) { window.location.href = 'signin.html'; return; }
+
+            const fullName = user.user_metadata.full_name || 'Client';
+            const parts    = fullName.split(' ');
+            const initials = parts.length >= 2
+                ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+                : parts[0].substring(0, 2).toUpperCase();
+
+            document.getElementById('greeting-name').textContent   = `Welcome, ${parts[0]}.`;
+            document.getElementById('avatar-initials').textContent = initials;
+
+            const { data: profile } = await _supabase
+                .from('profiles').select('wallet_balance').eq('id', user.id).single();
+
+            if (profile) {
+                document.getElementById('header-wallet-balance').innerText =
+                    '₦' + Number(profile.wallet_balance ?? 0).toLocaleString('en-NG', { minimumFractionDigits: 2 });
+            }
+
+            const artisan  = JSON.parse(sessionStorage.getItem('wb_artisan')  || '{}');
+            const ticket   = JSON.parse(sessionStorage.getItem('wb_ticket')   || '{}');
+            const ticketId = sessionStorage.getItem('wb_ticket_id') || null;
+
+            if (artisan.name) {
+                document.getElementById('artisan-name').textContent = artisan.name;
+                const ai = artisan.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+                document.getElementById('artisan-avatar').textContent = ai;
+            }
+            if (artisan.rating)   document.getElementById('artisan-rating').textContent   = artisan.rating;
+            if (artisan.skill)    document.getElementById('artisan-skill').textContent    = artisan.skill;
+            if (artisan.activity) document.getElementById('artisan-activity').textContent = artisan.activity;
+            if (ticket.type)      document.getElementById('service-type').textContent     = ticket.type;
+            if (ticket.location)  document.getElementById('job-location').textContent     = ticket.location;
+            if (ticket.date)      document.getElementById('requested-on').textContent     = ticket.date;
+            if (ticketId)         document.getElementById('ticket-id').textContent        = ticketId;
+        });
+
+        // ── WEBRTC ────────────────────────────────────────────────────────────
+        const socket = io(WORKERBEE_CONFIG.LIVECAM_URL);
+        let pc;
+
+        socket.on("connect", () => {
+            socket.emit("register", "dashboard");
+        });
+
+        socket.on("connect_error", (e) => console.error("Socket error:", e.message));
+
+        socket.on("offer", async (offer) => {
+            const remoteVideo = document.getElementById('remoteVideo');
+
+            pc = new RTCPeerConnection(ICE_SERVERS);
+
+            pc.ontrack = (event) => {
+                const stream = event.streams[0];
+                remoteVideo.srcObject = stream;
+                remoteVideo.style.display = "block";
+                document.getElementById("feed-placeholder").style.display = "none";
+                remoteVideo.play().catch(e => console.error("Play failed:", e.message));
+            };
+
+            pc.onicecandidate = (event) => {
+                if (event.candidate) socket.emit("ice-candidate", event.candidate);
+            };
+
+            pc.onconnectionstatechange = () => {
+                console.log("Connection state:", pc.connectionState);
+            };
+
+            try {
+                await pc.setRemoteDescription(new RTCSessionDescription(offer));
+                const answer = await pc.createAnswer();
+                await pc.setLocalDescription(answer);
+                socket.emit("answer", answer);
+            } catch(e) {
+                console.error("Error in offer handling:", e.message);
+            }
+        });
+
+        socket.on("ice-candidate", async (candidate) => {
+            try {
+                if (pc) await pc.addIceCandidate(new RTCIceCandidate(candidate));
+            } catch (e) {
+                console.error("Error adding ICE candidate:", e.message);
+            }
+        });
+
+        socket.on("move-to-complete", () => {
+            window.location.href = "inspection-complete.html";
+        });
+
+        async function logout() {
+            await _supabase.auth.signOut();
+            window.location.href = 'signin.html';
+        }
+    </script>
+</body>
+</html>

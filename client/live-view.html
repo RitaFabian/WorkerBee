@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WorkerBee - Live View</title>
+    <link rel="stylesheet" href="inspection-ongoing.css">
+    <link rel="stylesheet" href="live-view.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+</head>
+<body>
+
+    <div class="dashboard-layout">
+
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="brand-name">Worker<span>Bee</span></div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item"><i class="fa-solid fa-border-all"></i> OVERVIEW</a>
+                <a href="book-service.html" class="nav-item"><i class="fa-solid fa-calendar-check"></i> BOOK A SERVICE</a>
+                <a href="my-orders.html" class="nav-item"><i class="fa-solid fa-box-open"></i> MY ORDERS</a>
+                <a href="#" class="nav-item active"><i class="fa-solid fa-tower-broadcast"></i> LIVE VIEW</a>
+                <a href="profile.html" class="nav-item"><i class="fa-regular fa-user"></i> PROFILE</a>
+                <a href="#" class="nav-item nav-logout" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> LOG OUT</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+
+            <header class="top-header">
+                <div class="breadcrumb">
+                    <p class="breadcrumb-label">DASHBOARD / LIVE VIEW</p>
+                    <h1 class="breadcrumb-title" id="greeting-name">Welcome.</h1>
+                </div>
+                <div class="header-actions">
+                    <div class="wallet-pill">
+                        <i class="fa-solid fa-wallet wallet-icon"></i>
+                        <span class="wallet-balance" id="header-wallet-balance">₦0.00</span>
+                    </div>
+                    <button class="icon-btn"><i class="fa-regular fa-bell"></i></button>
+                    <div class="profile-avatar" id="avatar-initials">--</div>
+                </div>
+            </header>
+
+            <div class="live-view-header">
+                <div class="page-title">
+                    <h2>Live Inspection Feed</h2>
+                    <p>Real-time body-cam stream from your assigned artisan.</p>
+                </div>
+                <a href="inspection-ongoing.html" class="btn-secondary btn-back">
+                    <i class="fa-solid fa-arrow-left"></i> Back to Details
+                </a>
+            </div>
+
+            <div class="live-feed-panel full-width">
+                <div class="feed-placeholder" id="feed-placeholder">
+                    <i class="fa-solid fa-video"></i>
+                    <span>Connecting to Artisan...</span>
+                    <span class="feed-hint">Stream will appear here once artisan activates camera</span>
+                </div>
+                <video id="remoteVideo" autoplay playsinline muted
+                    style="position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; display:none; border-radius: inherit;">
+                </video>
+                <div class="feed-live-badge">
+                    <span class="live-dot"></span> LIVE
+                </div>
+                <div class="feed-status-bar">
+                    <div class="feed-status-left">
+                        <span class="feed-status-label">ARTISAN ON-SITE</span>
+                        <span class="feed-status-value" id="artisan-name-overlay">Connecting...</span>
+                    </div>
+                    <div class="feed-status-right" style="color: var(--text-warm); font-size: 13px; display: flex; align-items: center; gap: 8px;">
+                        <i class="fa-solid fa-circle-info"></i> Ticket ID:
+                        <span id="ticket-id-overlay" style="font-weight: 700; color: var(--text);">—</span>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // ── PAGE DATA ──────────────────────────────────────────────────────────
+        window.addEventListener('DOMContentLoaded', async () => {
+            const { data: { user } } = await _supabase.auth.getUser();
+            if (!user) { window.location.href = 'signin.html'; return; }
+
+            const fullName = user.user_metadata.full_name || 'Client';
+            const parts    = fullName.split(' ');
+            const initials = parts.length >= 2
+                ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+                : parts[0].substring(0, 2).toUpperCase();
+
+            document.getElementById('greeting-name').textContent   = `Welcome, ${parts[0]}.`;
+            document.getElementById('avatar-initials').textContent = initials;
+
+            const { data: profile } = await _supabase
+                .from('profiles').select('wallet_balance').eq('id', user.id).single();
+
+            if (profile) {
+                document.getElementById('header-wallet-balance').innerText =
+                    '₦' + Number(profile.wallet_balance ?? 0).toLocaleString('en-NG', { minimumFractionDigits: 2 });
+            }
+
+            const artisan  = JSON.parse(sessionStorage.getItem('wb_artisan') || '{}');
+            const ticketId = sessionStorage.getItem('wb_ticket_id') || '—';
+
+            if (artisan.name) document.getElementById('artisan-name-overlay').textContent = artisan.name;
+            document.getElementById('ticket-id-overlay').textContent = ticketId;
+        });
+
+        // ── WEBRTC ────────────────────────────────────────────────────────────
+        const socket      = io(WORKERBEE_CONFIG.LIVECAM_URL);
+        const remoteVideo = document.getElementById('remoteVideo');
+        let pc;
+
+        socket.emit("register", "dashboard");
+
+        socket.on("offer", async (offer) => {
+            pc = new RTCPeerConnection(ICE_SERVERS);
+
+            pc.ontrack = (event) => {
+                console.log("Track received:", event.track.kind, event.streams);
+                const stream = event.streams[0];
+                remoteVideo.srcObject = stream;
+                remoteVideo.style.display = "block";
+                document.getElementById("feed-placeholder").style.display = "none";
+                remoteVideo.play().catch(e => console.warn("Play failed:", e));
+            };
+
+            pc.onicecandidate = (event) => {
+                if (event.candidate) socket.emit("ice-candidate", event.candidate);
+            };
+
+            await pc.setRemoteDescription(new RTCSessionDescription(offer));
+            const answer = await pc.createAnswer();
+            await pc.setLocalDescription(answer);
+            socket.emit("answer", answer);
+        });
+
+        socket.on("ice-candidate", async (candidate) => {
+            try {
+                if (pc) await pc.addIceCandidate(new RTCIceCandidate(candidate));
+            } catch (e) {
+                console.error("Error adding ice candidate", e);
+            }
+        });
+
+        socket.on("move-to-complete", () => {
+            window.location.href = "inspection-complete.html";
+        });
+
+        async function logout() {
+            await _supabase.auth.signOut();
+            window.location.href = 'signin.html';
+        }
+    </script>
+</body>
+</html>

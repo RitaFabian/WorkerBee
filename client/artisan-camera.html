@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Camera</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: sans-serif; background: #0f0f0f; color: #fff; min-height: 100vh;
+           display: flex; flex-direction: column; align-items: center; padding: 24px 16px; }
+    h1 { font-size: 20px; margin-bottom: 20px; }
+    video { width: 100%; max-width: 480px; border-radius: 12px; background: #1a1a1a; aspect-ratio: 16/9; }
+    #status { margin-top: 16px; font-size: 14px; color: #aaa; }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: #555; }
+    .dot.live { background: #e63; animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+    .btn-row { display: flex; gap: 12px; margin-top: 24px; }
+    button { padding: 12px 32px; border-radius: 8px; border: none; font-size: 15px; cursor: pointer; }
+    #btn-start { background: #e63; color: #fff; }
+    #btn-stop  { background: #333; color: #aaa; }
+    #btn-start:disabled { background: #444; cursor: default; }
+    #btn-stop:disabled  { background: #222; color: #555; cursor: default; }
+  </style>
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+</head>
+<body>
+  <h1>📷 Camera</h1>
+
+  <video id="preview" autoplay muted playsinline></video>
+  <p id="status"><span class="dot" id="dot"></span><span id="msg">Connecting…</span></p>
+
+  <div class="btn-row">
+    <button id="btn-start" onclick="startStream()" disabled style="display:none;">Start Streaming</button>
+    <button id="btn-stop" onclick="endInspection()"
+        style="background:#e63; color:#fff; padding:12px 32px; border-radius:8px;
+               border:none; font-size:15px; cursor:pointer; opacity:0.4; pointer-events:none;">
+        End Inspection
+    </button>
+  </div>
+
+  <div id="arrival-section" style="padding: 20px; text-align: center;">
+    <button id="btn-arrive" onclick="notifyArrival()"
+        style="background: #ffb700; color: black; padding: 15px 30px; border-radius: 8px;
+               font-weight: bold; width: 100%; border: none;">
+        I HAVE ARRIVED (START INSPECTION)
+    </button>
+  </div>
+
+  <div id="camera-section" style="display: none;"></div>
+
+  <script>
+    // ── SOCKET ────────────────────────────────────────────────────────────────
+    const socket = io(WORKERBEE_CONFIG.LIVECAM_URL);
+    let pc, localStream;
+
+    socket.on("connect", () => {
+      socket.emit("register", "camera");
+      setStatus("Waiting for dashboard…", false);
+      initCamera();
+    });
+
+    socket.on("answer", async (answer) => {
+      try {
+        await pc.setRemoteDescription(new RTCSessionDescription(answer));
+        setStatus("Live!", true);
+        const stopBtn = document.getElementById("btn-stop");
+        stopBtn.style.opacity = "1";
+        stopBtn.style.pointerEvents = "auto";
+      } catch(e) {
+        console.error("Error setting remote description:", e.message);
+      }
+    });
+
+    socket.on("ice-candidate", async (c) => {
+      try { await pc.addIceCandidate(new RTCIceCandidate(c)); } catch(e) {
+        console.error("Error adding ICE candidate:", e.message);
+      }
+    });
+
+    socket.on("please-reoffer", async () => {
+      if (localStream) {
+          await startStream();
+      } else {
+          const waitForCamera = setInterval(() => {
+              if (localStream) {
+                  clearInterval(waitForCamera);
+                  startStream();
+              }
+          }, 500);
+      }
+    });
+
+    // ── CAMERA INIT ───────────────────────────────────────────────────────────
+    async function initCamera() {
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "environment", width: 1280, height: 720 },
+          audio: true
+        });
+        document.getElementById("preview").srcObject = localStream;
+        document.getElementById("btn-start").disabled = false;
+        setStatus("Camera ready — tap Start", false);
+      } catch (e) {
+        console.error("Camera error:", e.message);
+        setStatus("Camera error: " + e.message, false);
+      }
+    }
+
+    // ── START STREAM ──────────────────────────────────────────────────────────
+    async function startStream() {
+      document.getElementById("btn-start").disabled = true;
+
+      try {
+        pc = new RTCPeerConnection(ICE_SERVERS);
+      } catch(e) {
+        console.error("PeerConnection creation failed:", e.message);
+        return;
+      }
+
+      localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+
+      pc.onicecandidate = ({ candidate }) => {
+        if (candidate) socket.emit("ice-candidate", candidate);
+      };
+
+      pc.onconnectionstatechange = () => {
+        if (pc.connectionState === "disconnected" || pc.connectionState === "failed") {
+          setStatus("Connection lost", false);
+          resetButtons();
+        }
+      };
+
+      try {
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        socket.emit("offer", offer);
+        setStatus("Calling dashboard…", false);
+      } catch(e) {
+        console.error("Error creating/sending offer:", e.message);
+      }
+    }
+
+    // ── STOP STREAM ───────────────────────────────────────────────────────────
+    function stopStream() {
+      if (pc) { pc.close(); pc = null; }
+      if (localStream) {
+        localStream.getTracks().forEach(t => t.stop());
+        localStream = null;
+      }
+      document.getElementById("preview").srcObject = null;
+      setStatus("Stream stopped", false);
+    }
+
+    function resetButtons() {
+      document.getElementById("btn-start").disabled = false;
+      document.getElementById("btn-stop").disabled = true;
+    }
+
+    function setStatus(text, live) {
+      document.getElementById("msg").textContent = text;
+      document.getElementById("dot").className = "dot" + (live ? " live" : "");
+    }
+
+    // ── ARRIVAL ───────────────────────────────────────────────────────────────
+    function notifyArrival() {
+      socket.emit("artisan-arrived");
+      document.getElementById('arrival-section').style.display = 'none';
+      document.getElementById('camera-section').style.display = 'block';
+      setStatus("Waiting for dashboard connection…", false);
+    }
+
+    // ── END INSPECTION ────────────────────────────────────────────────────────
+    function endInspection() {
+      stopStream();
+      socket.emit("inspection-ended");
+      setTimeout(() => { socket.disconnect(); }, 500);
+      document.getElementById("btn-stop").disabled = true;
+      document.getElementById("btn-stop").textContent = "Inspection Ended";
+      setStatus("Inspection complete. You may close this page.", false);
+    }
+  </script>
+</body>
+</html>

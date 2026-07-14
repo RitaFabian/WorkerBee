@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WorkerBee - Book a Service</title>
+    <link rel="stylesheet" href="book-service.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="config.js"></script>
+</head>
+<body class="dashboard-body">
+
+    <div class="dashboard-layout">
+        
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="brand-name">Worker<span>Bee</span></div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item"><i class="fa-solid fa-border-all"></i> OVERVIEW</a>
+                <a href="#" class="nav-item active"><i class="fa-solid fa-calendar-check"></i> BOOK A SERVICE</a>
+                <a href="my-orders.html" class="nav-item"><i class="fa-solid fa-box-open"></i> MY ORDERS</a>
+                <a href="live-view.html" class="nav-item"><i class="fa-solid fa-tower-broadcast"></i> LIVE VIEW</a>
+                <a href="profile.html" class="nav-item"><i class="fa-regular fa-user"></i> PROFILE</a>
+                <a href="#" class="nav-item" onclick="logout()" style="margin-top: 20px; color: #ff4444;"><i class="fa-solid fa-right-from-bracket"></i> LOG OUT</a>
+            </nav>
+        </aside>
+
+        <main class="dashboard-main">
+            
+            <header class="dashboard-header">
+                <div class="header-greeting">
+                    <p class="greeting-subtitle">BOOK A SERVICE</p>
+                    <h1 class="greeting-title" id="greeting-name">Loading...</h1>
+                </div>
+
+                <div class="header-actions">
+                    <div class="wallet-badge">
+                        <i class="fa-solid fa-wallet wallet-icon"></i>
+                        <span class="wallet-balance" id="wallet-balance">₦0.00</span>
+                    </div>
+                    
+                    <button class="header-icon-btn"><i class="fa-regular fa-bell"></i></button>
+                    
+                    <div class="profile-avatar" id="avatar-initials"></div>
+                </div>
+            </header>
+
+            <section class="booking-flow fade-up delay-1 visible">
+                <div class="progress-stepper">
+                    <div class="step active"><div class="step-number">1</div><div class="step-label">SPECIFICATION</div></div>
+                    <div class="step-line"></div>
+                    <div class="step"><div class="step-number">2</div><div class="step-label">PAYMENT</div></div>
+                    <div class="step-line"></div>
+                    <div class="step"><div class="step-number">3</div><div class="step-label">DISPATCH</div></div>
+                    <div class="step-line"></div>
+                    <div class="step"><div class="step-number">4</div><div class="step-label">IN PROGRESS</div></div>
+                    <div class="step-line"></div>
+                    <div class="step"><div class="step-number">5</div><div class="step-label">COMPLETED</div></div>
+                </div>
+
+                <div class="page-title">
+                    <h2>Job Specification</h2>
+                    <p>Refine your service requirements to get the right artisan.</p>
+                </div>
+
+                <form class="service-form" id="bookingForm">
+                    <div class="input-group">
+                        <div class="label-row">
+                            <label>PICK A SERVICE</label>
+                            <a href="ai-chat.html" class="ai-prompt"><i class="fa-solid fa-robot"></i> Not sure? Chat with our AI</a>
+                        </div>
+                        <select id="serviceCategory" required>
+                            <option value="" disabled selected>Select a category...</option>
+                            <option value="Plumbing">Plumbing Services</option>
+                            <option value="Electrical">Electrical Services</option>
+                            <option value="Carpentry">Carpentry</option>
+                            <option value="Mechanical">Mechanical Services</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label>ADDITIONAL INFORMATION</label>
+                        <textarea id="problemDescription" placeholder="Describe the technical requirements, materials on-site, and specific access instructions..." required></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label>PICK A DATE</label>
+                            <div class="input-with-icon">
+                                <input type="date" id="scheduledDate" required>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label>WHEN SHOULD WE ARRIVE?</label>
+                            <div class="input-with-icon">
+                                <select id="scheduledTime" required>
+                                    <option value="" disabled selected>Select timeframe...</option>
+                                    <option>Morning (08:00 - 12:00)</option>
+                                    <option>Afternoon (12:00 - 16:00)</option>
+                                    <option>Emergency (ASAP)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <div class="label-row">
+                            <label>ADDRESS</label>
+                            <span class="address-hint"><i class="fa-solid fa-location-crosshairs"></i> Pre-filled from profile</span>
+                        </div>
+                        <div class="input-with-icon left-icon">
+                            <i class="fa-solid fa-map-pin icon"></i>
+                            <input type="text" id="addressLocation" placeholder="Search industrial zones or street address..." required>
+                        </div>
+                    </div>
+
+                    <div id="ai-match-banner" style="display:none; background: rgba(255,183,0,0.1); border: 1px dashed #ffb700; padding: 15px; border-radius: 8px; margin-bottom: 25px; align-items: center; gap: 15px;">
+                        <div style="background: #ffb700; color: #000; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px;">
+                            <i class="fa-solid fa-robot"></i>
+                        </div>
+                        <div>
+                            <p style="font-size: 11px; font-weight: 800; color: #ffb700; margin: 0; letter-spacing: 1px;">AI MATCHED ARTISAN</p>
+                            <p id="matched-artisan-info" style="font-size: 14px; color: #fff; margin: 2px 0 0 0; font-weight: 500;">—</p>
+                        </div>
+                    </div>
+
+                    <div class="map-placeholder">
+                        <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=800&auto=format&fit=crop" alt="Map View" style="opacity: 0.5;">
+                        <div class="map-overlay">
+                            <i data-lucide="map-pin" style="color: var(--accent-yellow); width: 24px; height: 24px;"></i>
+                            <div class="geo-tag">GEODATA: 9.0765° N, 7.3986° E</div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary" style="width: 100%; border: none; cursor: pointer; text-decoration: none;">PROCEED TO PAYMENT</button>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <script>
+
+        let _currentUser = null;
+
+        async function initBookingPage() {
+            const { data: { user }, error } = await _supabase.auth.getUser();
+            if (error || !user) { window.location.href = 'signin.html'; return; }
+            _currentUser = user;
+
+            // Pull name from user_metadata OR email fallback
+            const fullName  = user.user_metadata?.full_name || user.email.split('@')[0];
+            const firstName = fullName.split(' ')[0];
+            const nameParts = fullName.split(' ');
+            const initials  = nameParts.length >= 2
+                ? (nameParts[0][0] + nameParts[nameParts.length - 1][0]).toUpperCase()
+                : nameParts[0].substring(0, 2).toUpperCase();
+
+            document.getElementById('greeting-name').innerText = `Welcome, ${firstName}.`;
+            document.getElementById('avatar-initials').textContent = initials;
+
+            // Pull wallet + address from profiles table
+            const { data: profile } = await _supabase
+                .from('profiles')
+                .select('wallet_balance, address')
+                .eq('id', user.id)
+                .single();
+
+            if (profile) {
+                document.getElementById('wallet-balance').innerText =
+                    '₦' + Number(profile.wallet_balance ?? 0).toLocaleString('en-NG', { minimumFractionDigits: 2 });
+                if (profile.address) {
+                    document.getElementById('addressLocation').value = profile.address;
+                }
+            }
+
+            handleAIPrepopulation();
+        }
+
+        function handleAIPrepopulation() {
+            const ticketData  = sessionStorage.getItem('wb_ticket');
+            const artisanData = sessionStorage.getItem('wb_artisan');
+
+            if (ticketData) {
+                const ticket = JSON.parse(ticketData);
+                const categorySelect = document.getElementById('serviceCategory');
+                if (categorySelect && ticket.category) {
+                    for (let opt of categorySelect.options) {
+                        if (opt.value.toLowerCase() === ticket.category.toLowerCase()) {
+                            categorySelect.value = opt.value;
+                            break;
+                        }
+                    }
+                }
+                const descBox = document.getElementById('problemDescription');
+                if (descBox && ticket.summary) descBox.value = ticket.summary;
+            }
+
+            if (artisanData) {
+                const artisan  = JSON.parse(artisanData);
+                const banner   = document.getElementById('ai-match-banner');
+                const infoText = document.getElementById('matched-artisan-info');
+                if (banner && infoText) {
+                    banner.style.display = 'flex';
+                    infoText.innerText = `${artisan.name} (${artisan.skill}) • ${artisan.rating} Rating • ${artisan.zone}`;
+                }
+            }
+        }
+
+        async function logout() {
+            await _supabase.auth.signOut();
+            window.location.href = 'signin.html';
+        }
+
+        document.getElementById('bookingForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const { data: { user } } = await _supabase.auth.getUser();
+            if (!user) { window.location.href = 'signin.html'; return; }
+
+            const existingTicket = JSON.parse(sessionStorage.getItem('wb_ticket') || '{}');
+
+            const updatedTicket = {
+                ...existingTicket,
+                category:       document.getElementById('serviceCategory').value,
+                summary:        document.getElementById('problemDescription').value,
+                scheduled_date: document.getElementById('scheduledDate').value,
+                scheduled_time: document.getElementById('scheduledTime').value,
+                address:        document.getElementById('addressLocation').value,
+            };
+
+            sessionStorage.setItem('wb_ticket', JSON.stringify(updatedTicket));
+
+            // Always create a fresh ticket row for each new booking
+            sessionStorage.removeItem('wb_ticket_id');
+
+            const { data: newTicket, error } = await _supabase
+                .from('service_tickets')
+                .insert({
+                    user_id:             user.id,
+                    category:            updatedTicket.category,
+                    summary:             updatedTicket.summary,
+                    address:             updatedTicket.address,
+                    status:              'pending',
+                    inspection_fee_paid: false,
+                })
+                .select('id')
+                .single();
+
+            if (error) {
+                console.error('Failed to create ticket:', error.message);
+                alert('Could not create your booking. Please try again.\n\n' + error.message);
+                return; // Stop here so user knows something went wrong
+            }
+
+            sessionStorage.setItem('wb_ticket_id', newTicket.id);
+            window.location.href = 'checkout.html';
+        });
+
+        lucide.createIcons();
+        initBookingPage(); 
+
+        initBookingPage();
+    </script>
+</body>
+</html>
